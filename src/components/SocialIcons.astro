@@ -1,15 +1,17 @@
 ---
 import { site } from '../site';
+import { ui, type Lang } from '../lib/i18n';
 
 interface Props {
   compact?: boolean;
   centered?: boolean;
+  lang?: Lang;
 }
 
-const { compact = false, centered = false } = Astro.props;
+const { compact = false, centered = false, lang = 'ko' } = Astro.props;
 ---
 
-<ul class:list={['social-icons', { 'is-compact': compact, 'is-centered': centered }]} aria-label="소셜 채널">
+<ul class:list={['social-icons', { 'is-compact': compact, 'is-centered': centered }]} aria-label={ui.sidebar.socialAria[lang]}>
   {site.socials.map((item) => {
     const iconSvg =
       item.id === 'youtube' ? (
@@ -48,8 +50,8 @@ const { compact = false, centered = false } = Astro.props;
           <span
             class="social-btn is-pending"
             role="img"
-            aria-label={`${item.label} (준비 중)`}
-            title={`${item.label} (준비 중)`}
+            aria-label={`${item.label} ${ui.sidebar.pendingSuffix[lang]}`}
+            title={`${item.label} ${ui.sidebar.pendingSuffix[lang]}`}
           >
             {iconSvg}
           </span>

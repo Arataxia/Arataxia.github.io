@@ -1,9 +1,12 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-const { entries, category, currentRoute } = Astro.props as {
-  entries: CollectionEntry<'posts'>[];
+import type { LocalizedEntry } from '../lib/blog';
+import { ui, withLang, type Lang } from '../lib/i18n';
+
+const { entries, category, currentRoute, lang = 'ko' } = Astro.props as {
+  entries: LocalizedEntry[];
   category: string;
   currentRoute: string;
+  lang?: Lang;
 };
 const perPage = 10;
 const pages = Math.ceil(entries.length / perPage);
@@ -12,16 +15,18 @@ const pages = Math.ceil(entries.length / perPage);
   <h2 id="related-title">[{category}]</h2>
   <hr />
   <ul class="related-list">
-    {entries.map(({ data }, index) => (
+    {entries.map(({ entry, baseRoute }, index) => (
       <li class="related-item" data-page={Math.floor(index / perPage) + 1}>
-        <a href={data.route} aria-current={data.route === currentRoute ? 'page' : undefined}>{data.title}</a>
+        <a href={withLang(baseRoute, lang)} aria-current={baseRoute === currentRoute ? 'page' : undefined}>
+          {entry.data.title}
+        </a>
       </li>
     ))}
   </ul>
-  {pages > 1 && <nav class="related-pagination" aria-label="관련 글 페이지" hidden>
-    <button type="button" data-step="-1">« 이전</button>
-    {Array.from({ length: pages }, (_, index) => <button type="button" data-to={index + 1} aria-label={`관련 글 ${index + 1}페이지`}>{index + 1}</button>)}
-    <button type="button" data-step="1">다음 »</button>
+  {pages > 1 && <nav class="related-pagination" aria-label="Related posts pagination" hidden>
+    <button type="button" data-step="-1">{ui.related.prev[lang]}</button>
+    {Array.from({ length: pages }, (_, index) => <button type="button" data-to={index + 1} aria-label={`Page ${index + 1}`}>{index + 1}</button>)}
+    <button type="button" data-step="1">{ui.related.next[lang]}</button>
   </nav>}
   <hr />
 </section>

@@ -1,0 +1,97 @@
+---
+import Site from '../layouts/Site.astro';
+import { ui, withLang, type Lang } from '../lib/i18n';
+
+const { lang = 'ko' } = Astro.props as { lang?: Lang };
+const action = withLang('/search/', lang);
+const indexUrl = lang === 'ko' ? '/search-index.json' : `/${lang}/search-index.json`;
+---
+<Site lang={lang} title={ui.search.title[lang]}>
+  <section class="article">
+    <h1 class="section-title">{ui.search.title[lang]}</h1>
+    <form
+      id="search-form"
+      role="search"
+      action={action}
+      data-index-url={indexUrl}
+      data-lang={lang}
+      data-searching={ui.search.searching[lang]}
+      data-empty={ui.search.empty[lang]}
+      data-suffix={ui.search.countSuffix[lang]}
+      data-error={ui.search.error[lang]}
+    >
+      <label for="query">{ui.search.label[lang]}</label>
+      <div class="search-input">
+        <input type="search" name="q" id="query" required />
+        <button>{ui.search.button[lang]}</button>
+      </div>
+    </form>
+    <p id="search-status" role="status"></p>
+    <ol id="search-results"></ol>
+  </section>
+</Site>
+<script>
+  type Result = { title: string; route: string; text: string };
+  const form = document.querySelector<HTMLFormElement>('#search-form')!;
+  const input = document.querySelector<HTMLInputElement>('#query')!;
+  const status = document.querySelector('#search-status')!;
+  const results = document.querySelector('#search-results')!;
+  const indexUrl = form.dataset.indexUrl || '/search-index.json';
+  const lang = form.dataset.lang || 'ko';
+  const normalize = (value: string) => value.normalize('NFKC').toLocaleLowerCase(lang);
+  let index: Result[] | undefined;
+
+  async function search() {
+    const query = normalize(input.value.trim());
+    results.replaceChildren();
+    if (!query) {
+      status.textContent = '';
+      return;
+    }
+    status.textContent = form.dataset.searching || 'Searching…';
+    try {
+      if (!index) {
+        const response = await fetch(indexUrl);
+        if (!response.ok) throw new Error('Search index unavailable');
+        index = await response.json() as Result[];
+      }
+      if (query !== normalize(input.value.trim())) return;
+      const words = query.split(/\s+/);
+      const matches = index.filter(item => {
+        const searchable = normalize(item.title + ' ' + item.text);
+        return words.every(word => searchable.includes(word));
+      }).sort((a, b) => Number(normalize(b.title).includes(query)) - Number(normalize(a.title).includes(query)));
+      status.textContent = matches.length
+        ? matches.length + (form.dataset.suffix || ' results')
+        : (form.dataset.empty || 'No results.');
+      results.replaceChildren(...matches.map(item => {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = item.route;
+        link.textContent = item.title;
+        const snippet = document.createElement('p');
+        const position = normalize(item.text).indexOf(words[0]);
+        const start = Math.max(0, position - 35);
+        snippet.textContent = (start ? '…' : '') + item.text.slice(start, start + 130) +
+          (item.text.length > start + 130 ? '…' : '');
+        li.append(link, snippet);
+        return li;
+      }));
+    } catch {
+      status.textContent = form.dataset.error || 'Error loading search index.';
+    }
+  }
+  function readQuery() {
+    input.value = new URLSearchParams(location.search).get('q') ?? '';
+    void search();
+  }
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const url = new URL(location.href);
+    url.searchParams.set('q', input.value.trim());
+    history.pushState(null, '', url);
+    void search();
+  });
+  window.addEventListener('popstate', readQuery);
+  readQuery();
+</script>

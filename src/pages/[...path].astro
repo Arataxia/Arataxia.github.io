@@ -1,71 +1,158 @@
 ---
-import { getCollection } from 'astro:content';
 import Site from '../layouts/Site.astro';
 import Article from '../components/Article.astro';
 import CategorySidebar from '../components/CategorySidebar.astro';
 import Grid from '../components/PostGrid.astro';
-import { pageLink, posts, primaryCategory, terms } from '../lib/blog';
+import {
+  localizedPages,
+  localizedPosts,
+  pageLink,
+  primaryCategory,
+  terms,
+  type LocalizedEntry,
+} from '../lib/blog';
+import { categoryLabel, LANGS, ui, withLang, type Lang } from '../lib/i18n';
 
 export async function getStaticPaths() {
-  const all = await posts();
-  const pages = await getCollection('pages');
-  const pinned = all.find(entry => entry.data.wordpressId === 637);
-  const recent = all.filter(entry => entry !== pinned);
-  const perPage = 9;
-  const last = Math.max(1, Math.ceil(recent.length / perPage));
-  const paths = [
-    ...Array.from({ length: last }, (_, index) => ({
-      params: { path: index ? 'page/' + (index + 1) : undefined },
-      props: { mode: 'home', entries: recent.slice(index * perPage, (index + 1) * perPage), pinned, page: index + 1, last },
-    })),
-    ...all.map((entry, index) => ({
-      params: { path: entry.data.route.slice(1, -1) },
-      props: { mode: 'article', title: entry.data.title, entry, all, older: all[index + 1], newer: all[index - 1] },
-    })),
-    ...pages.map(entry => ({
-      params: { path: entry.data.route.slice(1, -1) },
-      props: { mode: 'article', title: entry.data.title, entry },
-    })),
-    ...Object.entries(terms).flatMap(([kind, items]) => items.map(term => ({
-      params: { path: decodeURIComponent(term.route.slice(1, -1)) },
-      props: { mode: 'archive', title: term.name, entries: all.filter(({ data }) =>
-        (kind === 'category' ? data.categories : data.tags).includes(term.id)
-      ) },
-    }))),
-  ];
-  const months = new Set(all.map(({ data }) => data.date.toISOString().slice(0, 7)));
-  for (const month of months) {
-    paths.push({
-      params: { path: 'ataraxia/date/' + month.replace('-', '/') },
-      props: { mode: 'archive', title: month, entries: all.filter(({ data }) => data.date.toISOString().startsWith(month)) },
+  const paths: any[] = [];
+
+  for (const lang of LANGS) {
+    const prefix = (rel?: string) => {
+      if (lang === 'ko') return rel;
+      return rel ? `${lang}/${rel}` : lang;
+    };
+
+    const all = await localizedPosts(lang);
+    const pages = await localizedPages(lang);
+    const pinned = all.find(({ entry }) => entry.data.wordpressId === 637);
+    const recent = all.filter(item => item !== pinned);
+    const perPage = 9;
+    const last = Math.max(1, Math.ceil(recent.length / perPage));
+
+    for (let index = 0; index < last; index++) {
+      paths.push({
+        params: { path: prefix(index ? 'page/' + (index + 1) : undefined) },
+        props: {
+          lang,
+          mode: 'home',
+          entries: recent.slice(index * perPage, (index + 1) * perPage),
+          pinned,
+          page: index + 1,
+          last,
+        },
+      });
+    }
+
+    all.forEach((item, index) => {
+      paths.push({
+        params: { path: prefix(item.baseRoute.slice(1, -1)) },
+        props: {
+          lang,
+          mode: 'article',
+          title: item.entry.data.title,
+          item,
+          all,
+          older: all[index + 1],
+          newer: all[index - 1],
+        },
+      });
     });
+
+    for (const item of pages) {
+      paths.push({
+        params: { path: prefix(item.baseRoute.slice(1, -1)) },
+        props: {
+          lang,
+          mode: 'article',
+          title: item.entry.data.title,
+          item,
+        },
+      });
+    }
+
+    for (const [kind, items] of Object.entries(terms)) {
+      for (const term of items) {
+        const displayName =
+          kind === 'category' ? categoryLabel(term.id, term.name, lang) : term.name;
+        paths.push({
+          params: { path: prefix(decodeURIComponent(term.route.slice(1, -1))) },
+          props: {
+            lang,
+            mode: 'archive',
+            title: displayName,
+            entries: all.filter(({ entry }) =>
+              (kind === 'category' ? entry.data.categories : entry.data.tags).includes(term.id),
+            ),
+          },
+        });
+      }
+    }
+
+    const months = new Set(all.map(({ entry }) => entry.data.date.toISOString().slice(0, 7)));
+    for (const month of months) {
+      paths.push({
+        params: { path: prefix('ataraxia/date/' + month.replace('-', '/')) },
+        props: {
+          lang,
+          mode: 'archive',
+          title: month,
+          entries: all.filter(({ entry }) => entry.data.date.toISOString().startsWith(month)),
+        },
+      });
+    }
   }
+
   return paths;
 }
-const props = Astro.props;
+
+const props = Astro.props as {
+  lang: Lang;
+  mode: 'home' | 'article' | 'archive';
+  title?: string;
+  entries?: LocalizedEntry[];
+  pinned?: LocalizedEntry;
+  page?: number;
+  last?: number;
+  item?: LocalizedEntry;
+  all?: LocalizedEntry[];
+  older?: LocalizedEntry;
+  newer?: LocalizedEntry;
+};
+const lang = props.lang ?? 'ko';
 ---
-<Site title={props.title ?? (props.page > 1 ? 'Recent Posts · ' + props.page : undefined)}>
-  {props.mode === 'article' && (props.entry.collection === 'posts' ? (
+<Site
+  lang={lang}
+  title={props.title ?? ((props.page ?? 1) > 1 ? 'Recent Posts · ' + props.page : undefined)}
+>
+  {props.mode === 'article' && props.item && (props.item.isPost && props.all ? (
     <div class="post-layout">
-      <Article {...props} />
-      <CategorySidebar entries={props.all} currentId={primaryCategory(props.entry.data.categories)?.id} />
+      <Article item={props.item} older={props.older} newer={props.newer} all={props.all} lang={lang} />
+      <CategorySidebar
+        entries={props.all}
+        currentId={primaryCategory(props.item.entry.data.categories)?.id}
+        lang={lang}
+      />
     </div>
-  ) : <Article {...props} />)}
-  {props.mode === 'home' && <>
+  ) : <Article item={props.item} lang={lang} />)}
+
+  {props.mode === 'home' && props.entries && <>
     {props.page === 1 && props.pinned && <section class="notice">
-      <h1 class="section-title">Notice</h1>
-      <ul><li><a href={props.pinned.data.route}>{props.pinned.data.title}</a></li></ul>
+      <h1 class="section-title">{ui.home.notice[lang]}</h1>
+      <ul><li><a href={withLang(props.pinned.baseRoute, lang)}>{props.pinned.entry.data.title}</a></li></ul>
     </section>}
     <section>
-      <h2 class="section-title">Recent Posts</h2>
-      <Grid entries={props.entries} />
-      {props.last > 1 && <nav class="pagination" aria-label="페이지">
-        {Array.from({length: props.last}, (_, i) => <a href={pageLink(i + 1)} aria-current={props.page === i + 1 ? 'page' : undefined}>{i + 1}</a>)}
+      <h2 class="section-title">{ui.home.recent[lang]}</h2>
+      <Grid entries={props.entries} lang={lang} />
+      {(props.last ?? 1) > 1 && <nav class="pagination" aria-label={ui.home.pageAria[lang]}>
+        {Array.from({ length: props.last ?? 1 }, (_, i) => (
+          <a href={pageLink(i + 1, lang)} aria-current={props.page === i + 1 ? 'page' : undefined}>{i + 1}</a>
+        ))}
       </nav>}
     </section>
   </>}
-  {props.mode === 'archive' && <>
+
+  {props.mode === 'archive' && props.entries && <>
     <h1 class="section-title">{props.title}</h1>
-    <Grid entries={props.entries} />
+    <Grid entries={props.entries} lang={lang} />
   </>}
 </Site>

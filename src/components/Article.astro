@@ -2,36 +2,83 @@
 import { render } from 'astro:content';
 import RelatedPosts from './RelatedPosts.astro';
 import ArticleToc from './ArticleToc.astro';
-import { primaryCategory, terms } from '../lib/blog';
-const { entry, older, newer, all } = Astro.props;
+import { primaryCategory, terms, type LocalizedEntry } from '../lib/blog';
+import { categoryLabel, localeTag, ui, withLang, type Lang } from '../lib/i18n';
+
+const {
+  item,
+  older,
+  newer,
+  all,
+  lang = 'ko',
+} = Astro.props as {
+  item: LocalizedEntry;
+  older?: LocalizedEntry;
+  newer?: LocalizedEntry;
+  all?: LocalizedEntry[];
+  lang?: Lang;
+};
+
+const { entry, isPost, isFallback, isAutoTranslated, baseRoute } = item;
 const { data } = entry;
 const category = primaryCategory(data.categories);
-const related = all?.filter(({ data }) => category && data.categories.includes(category.id)) ?? [];
+const categoryName = category ? categoryLabel(category.id, category.name, lang) : undefined;
+const related = all?.filter(({ entry: e }) => category && e.data.categories.includes(category.id)) ?? [];
 const { Content, headings } = await render(entry);
+const showBanner = lang !== 'ko' && (isFallback || isAutoTranslated);
 ---
-<article class="article" data-route={data.route}>
+<article class="article" data-route={baseRoute}>
   <header class="article-header">
     <h1>{data.title}</h1>
-    {entry.collection === 'posts' && <div class="post-meta"><time datetime={data.date.toISOString()}>{new Intl.DateTimeFormat('ko-KR', { dateStyle: 'long', timeZone: 'UTC' }).format(data.date)}</time>{category && <a href={category.route}>{category.name}</a>}</div>}
+    {isPost && (
+      <div class="post-meta">
+        <time datetime={data.date.toISOString()}>
+          {new Intl.DateTimeFormat(localeTag(lang), { dateStyle: 'long', timeZone: 'UTC' }).format(data.date)}
+        </time>
+        {category && <a href={withLang(category.route, lang)}>{categoryName}</a>}
+      </div>
+    )}
   </header>
-  {entry.collection === 'posts' && <ArticleToc headings={headings} />}
+
+  {showBanner && (
+    <aside class="translation-banner" role="note">
+      <span>
+        {isFallback ? ui.translation.fallbackBanner[lang] : ui.translation.autoBanner[lang]}
+      </span>
+      <a href={withLang(baseRoute, 'ko')}>{ui.translation.readOriginal[lang]} →</a>
+    </aside>
+  )}
+
+  {isPost && <ArticleToc headings={headings} lang={lang} />}
   <div class="prose" data-prose><Content /></div>
-  {category && related.length > 0 && <RelatedPosts entries={related} category={category.name} currentRoute={data.route} />}
-  {data.tags.length > 0 && <ul class="tags" aria-label="태그">
-    {terms.tag.filter(term => data.tags.includes(term.id)).map(term => <li><a href={term.route}>#{term.name}</a></li>)}
-  </ul>}
-  {entry.collection === 'posts' && (older || newer) && <nav class="adjacent" aria-label="이전 글과 다음 글">
-    {older && <a class="adjacent-link adjacent-prev" href={older.data.route}>
-      <span class="adjacent-label">← 이전 글</span>
-      <strong class="adjacent-title">{older.data.title}</strong>
-    </a>}
-    {newer && <a class="adjacent-link adjacent-next" href={newer.data.route}>
-      <span class="adjacent-label">다음 글 →</span>
-      <strong class="adjacent-title">{newer.data.title}</strong>
-    </a>}
-  </nav>}
-  <dialog id="image-viewer" aria-label="확대 이미지">
-    <form method="dialog"><button aria-label="닫기">×</button></form>
+  {category && categoryName && related.length > 0 && (
+    <RelatedPosts entries={related} category={categoryName} currentRoute={baseRoute} lang={lang} />
+  )}
+  {data.tags.length > 0 && (
+    <ul class="tags" aria-label="Tags">
+      {terms.tag
+        .filter(term => data.tags.includes(term.id))
+        .map(term => <li><a href={withLang(term.route, lang)}>#{term.name}</a></li>)}
+    </ul>
+  )}
+  {isPost && (older || newer) && (
+    <nav class="adjacent" aria-label={ui.adjacent.aria[lang]}>
+      {older && (
+        <a class="adjacent-link adjacent-prev" href={withLang(older.baseRoute, lang)}>
+          <span class="adjacent-label">{ui.adjacent.prev[lang]}</span>
+          <strong class="adjacent-title">{older.entry.data.title}</strong>
+        </a>
+      )}
+      {newer && (
+        <a class="adjacent-link adjacent-next" href={withLang(newer.baseRoute, lang)}>
+          <span class="adjacent-label">{ui.adjacent.next[lang]}</span>
+          <strong class="adjacent-title">{newer.entry.data.title}</strong>
+        </a>
+      )}
+    </nav>
+  )}
+  <dialog id="image-viewer" aria-label="Image viewer">
+    <form method="dialog"><button aria-label="Close">×</button></form>
     <div id="image-stage"></div>
   </dialog>
 </article>
@@ -48,7 +95,7 @@ const { Content, headings } = await render(entry);
         img.before(link);
         link.append(img);
       }
-      link.setAttribute('aria-label', img.alt ? img.alt + ' 확대' : '이미지 확대');
+      link.setAttribute('aria-label', img.alt ? img.alt + ' zoom' : 'Zoom image');
       link.addEventListener('click', (event) => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();

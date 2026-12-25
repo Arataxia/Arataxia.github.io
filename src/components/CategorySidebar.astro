@@ -1,10 +1,14 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-import { terms } from '../lib/blog';
+import { terms, type LocalizedEntry } from '../lib/blog';
 import { site } from '../site';
 import SocialIcons from './SocialIcons.astro';
+import { categoryLabel, ui, withLang, type Lang } from '../lib/i18n';
 
-const { entries, currentId } = Astro.props as { entries: CollectionEntry<'posts'>[]; currentId?: number };
+const { entries, currentId, lang = 'ko' } = Astro.props as {
+  entries: LocalizedEntry[];
+  currentId?: number;
+  lang?: Lang;
+};
 type Category = (typeof terms.category)[number];
 
 function rows(parent = 0, depth = 0): { term: Category; depth: number }[] {
@@ -13,44 +17,49 @@ function rows(parent = 0, depth = 0): { term: Category; depth: number }[] {
   ]);
 }
 
-const counts = new Map(terms.category.map(term => [term.id, entries.filter(({ data }) => data.categories.includes(term.id)).length]));
+const counts = new Map(
+  terms.category.map(term => [
+    term.id,
+    entries.filter(({ entry }) => entry.data.categories.includes(term.id)).length,
+  ]),
+);
 ---
 <aside class="post-sidebar">
-  <h2 class="sidebar-author"><img src="/author-avatar.png" width="42" height="42" alt="" />{site.author}</h2>
+  <h2 class="sidebar-author"><img src="/author-avatar.png" width="42" height="42" alt="" />{ui.author[lang]}</h2>
   <hr />
-  <nav aria-label="블로그 카테고리">
+  <nav aria-label={ui.sidebar.categoryAria[lang]}>
     <h3>Category</h3>
     <ul class="category-tree">
       {rows().map(({ term, depth }) => <li style={`--depth: ${depth}`}>
-        <a href={term.route} aria-current={term.id === currentId ? 'true' : undefined}>
-          {term.name} <span>({counts.get(term.id)})</span>
+        <a href={withLang(term.route, lang)} aria-current={term.id === currentId ? 'true' : undefined}>
+          {categoryLabel(term.id, term.name, lang)} <span>({counts.get(term.id)})</span>
         </a>
       </li>)}
     </ul>
   </nav>
   <hr />
-  <section class="sidebar-sites" aria-label="그 외 사이트">
+  <section class="sidebar-socials" aria-label={ui.sidebar.socialAria[lang]}>
+    <h3>Social</h3>
+    <SocialIcons compact lang={lang} />
+  </section>
+  <section class="sidebar-sites" aria-label={ui.sidebar.sitesAria[lang]}>
     <h3>Sites</h3>
     <ul class="site-ref-list">
       {site.companionSites.map((ref) => (
         <li>
           {ref.url ? (
             <a href={ref.url} target="_blank" rel="noopener noreferrer">
-              <strong>{ref.name} ↗</strong>
-              <span>{ref.desc}</span>
+              <strong>- {ui.sidebar.researchSiteName[lang]} ↗</strong>
+              <span>{ui.sidebar.researchSiteDesc[lang]}</span>
             </a>
           ) : (
             <div class="site-ref-pending">
-              <strong>{ref.name} <em>(오픈 예정)</em></strong>
-              <span>{ref.desc}</span>
+              <strong>- {ui.sidebar.researchSiteName[lang]} <em>{ui.sidebar.comingSoon[lang]}</em></strong>
+              <span>{ui.sidebar.researchSiteDesc[lang]}</span>
             </div>
           )}
         </li>
       ))}
     </ul>
-  </section>
-  <section class="sidebar-socials" aria-label="소셜 링크">
-    <h3>Social</h3>
-    <SocialIcons compact />
   </section>
 </aside>

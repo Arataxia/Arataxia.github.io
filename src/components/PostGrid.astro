@@ -1,16 +1,25 @@
 ---
-import { fallbackImage, primaryCategory } from '../lib/blog';
-const { entries } = Astro.props;
+import { fallbackImage, primaryCategory, type LocalizedEntry } from '../lib/blog';
+import { categoryLabel, ui, withLang, type Lang } from '../lib/i18n';
+
+const { entries, lang = 'ko' } = Astro.props as { entries: LocalizedEntry[]; lang?: Lang };
 ---
-{entries.length === 0 ? <p>게시된 글이 없습니다.</p> : (
+{entries.length === 0 ? <p>{ui.home.empty[lang]}</p> : (
   <div class="post-grid">
-    {entries.map(({ data }) => {
+    {entries.map(({ entry, baseRoute }) => {
+      const { data } = entry;
       const category = primaryCategory(data.categories);
+      const href = withLang(baseRoute, lang);
       return (
         <article class="post-card">
-          <h3><a href={data.route}>{data.title}</a></h3>
-          {category && <p class="byline"><span>in</span>{' '}<a href={category.route}>{category.name}</a></p>}
-          <a href={data.route} tabindex="-1" aria-hidden="true">
+          <h3><a href={href}>{data.title}</a></h3>
+          {category && (
+            <p class="byline">
+              <span>in</span>{' '}
+              <a href={withLang(category.route, lang)}>{categoryLabel(category.id, category.name, lang)}</a>
+            </p>
+          )}
+          <a href={href} tabindex="-1" aria-hidden="true">
             <img src={data.image ?? fallbackImage} alt="" loading="lazy" decoding="async" width="400" height="300" />
           </a>
         </article>

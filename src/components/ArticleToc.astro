@@ -1,28 +1,65 @@
 ---
 import type { MarkdownHeading } from 'astro';
+import { ui, type Lang } from '../lib/i18n';
 
-const { headings } = Astro.props as { headings: MarkdownHeading[] };
-const sections: { heading: MarkdownHeading; children: MarkdownHeading[] }[] = [];
+const { headings, lang = 'ko' } = Astro.props as { headings: MarkdownHeading[]; lang?: Lang };
+
+interface TocNode {
+  heading: MarkdownHeading;
+  children: TocNode[];
+}
+
+const roots: TocNode[] = [];
+const stack: TocNode[] = [];
+
 for (const heading of headings) {
-  if (heading.depth !== 2 && heading.depth !== 3) continue;
-  const previous = sections.at(-1);
-  if (heading.depth === 3 && previous?.heading.depth === 2) {
-    previous.children.push(heading);
-  } else {
-    sections.push({ heading, children: [] });
+  if (heading.depth < 2 || heading.depth > 4) continue;
+  const node: TocNode = { heading, children: [] };
+  while (stack.length > 0 && stack[stack.length - 1].heading.depth >= heading.depth) {
+    stack.pop();
   }
+  if (stack.length === 0) {
+    roots.push(node);
+  } else {
+    stack[stack.length - 1].children.push(node);
+  }
+  stack.push(node);
 }
 ---
-{sections.length > 0 && (
+{roots.length > 0 && (
   <nav class="toc" aria-labelledby="article-toc-label">
-    <h2 id="article-toc-label">목차</h2>
-    <ul>
-      {sections.map(({ heading, children }) => (
-        <li class:list={[{ 'toc-subsection': heading.depth === 3 }]}>
-          <a href={`#${encodeURIComponent(heading.slug)}`}>{heading.text}</a>
-          {children.length > 0 && <ul>
-            {children.map(child => <li><a href={`#${encodeURIComponent(child.slug)}`}>{child.text}</a></li>)}
-          </ul>}
+    <h2 id="article-toc-label">{ui.toc.title[lang]}</h2>
+    <ul class="toc-tree">
+      {roots.map((node) => (
+        <li class:list={['toc-node', `toc-depth-${node.heading.depth}`]}>
+          <a class="toc-item" href={`#${encodeURIComponent(node.heading.slug)}`}>
+            <span class="toc-dot" aria-hidden="true"></span>
+            <span class="toc-text">{node.heading.text}</span>
+          </a>
+          {node.children.length > 0 && (
+            <ul class="toc-branch">
+              {node.children.map((child) => (
+                <li class:list={['toc-node', `toc-depth-${child.heading.depth}`]}>
+                  <a class="toc-item" href={`#${encodeURIComponent(child.heading.slug)}`}>
+                    <span class="toc-dot is-sub" aria-hidden="true"></span>
+                    <span class="toc-text">{child.heading.text}</span>
+                  </a>
+                  {child.children.length > 0 && (
+                    <ul class="toc-branch">
+                      {child.children.map((grand) => (
+                        <li class:list={['toc-node', `toc-depth-${grand.heading.depth}`]}>
+                          <a class="toc-item" href={`#${encodeURIComponent(grand.heading.slug)}`}>
+                            <span class="toc-dot is-leaf" aria-hidden="true"></span>
+                            <span class="toc-text">{grand.heading.text}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
         </li>
       ))}
     </ul>

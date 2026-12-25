@@ -133,7 +133,7 @@ try {
     await sleep(100);
   }
   assert(ready, 'Astro preview did not start:\n' + output);
-  for (const path of ['/', sample, '/about/', '/sitemap/', '/search/', '/search-index.json']) {
+  for (const path of ['/', '/en/', '/ja/', sample, '/en' + sample, '/ja' + sample, '/about/', '/en/about/', '/ja/about/', '/sitemap/', '/en/sitemap/', '/ja/sitemap/', '/search/', '/en/search/', '/ja/search/', '/search-index.json', '/en/search-index.json', '/ja/search-index.json']) {
     const response = await fetch(base + path, { redirect: 'manual', signal: AbortSignal.timeout(3000) });
     assert.equal(response.status, 200, path);
     await response.arrayBuffer();

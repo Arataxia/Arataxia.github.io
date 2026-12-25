@@ -3,34 +3,58 @@ import '../styles/fonts.css';
 import '../styles/site.css';
 import { site } from '../site';
 import SocialIcons from '../components/SocialIcons.astro';
-const { title } = Astro.props;
-const { name, tagline, author } = site;
+import { LANGS, stripLangPrefix, ui, withLang, type Lang } from '../lib/i18n';
+
+const { title, lang = 'ko' } = Astro.props as { title?: string; lang?: Lang };
+const { name, tagline } = site;
+const author = ui.author[lang];
+const basePath = stripLangPrefix(Astro.url.pathname);
+const origin = (Astro.site?.toString() ?? 'https://arataxia.github.io').replace(/\/$/, '');
+const canonicalUrl = origin + withLang(basePath, lang);
 ---
 <!doctype html>
-<html lang="ko">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? title + ' · ' + name : name + ' · ' + tagline}</title>
     <meta name="author" content={author} />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="ko" href={origin + withLang(basePath, 'ko')} />
+    <link rel="alternate" hreflang="en" href={origin + withLang(basePath, 'en')} />
+    <link rel="alternate" hreflang="ja" href={origin + withLang(basePath, 'ja')} />
+    <link rel="alternate" hreflang="x-default" href={origin + withLang(basePath, 'ko')} />
     <link rel="icon" type="image/png" href="/uploads/2025/10/Y4.png" />
   </head>
   <body>
-    <a class="skip" href="#main">본문으로</a>
+    <a class="skip" href="#main">{ui.skip[lang]}</a>
     <header class="masthead">
-      <a class="brand" href="/"><strong>{name}</strong><span>{tagline}</span></a>
-      <nav aria-label="주 메뉴">
-        <a href="/about/">소개</a>
-        <a href="/sitemap/">사이트 맵</a>
-        <a href="/search/">검색</a>
-      </nav>
+      <a class="brand" href={withLang('/', lang)}><strong>{name}</strong><span>{tagline}</span></a>
+      <div class="masthead-right">
+        <nav aria-label={ui.nav.aria[lang]}>
+          <a href={withLang('/about/', lang)}>{ui.nav.about[lang]}</a>
+          <a href={withLang('/sitemap/', lang)}>{ui.nav.sitemap[lang]}</a>
+          <a href={withLang('/search/', lang)}>{ui.nav.search[lang]}</a>
+        </nav>
+        <div class="lang-switcher" role="navigation" aria-label="Language">
+          {LANGS.map((code) => (
+            <a
+              href={withLang(basePath, code)}
+              hreflang={code}
+              aria-current={code === lang ? 'true' : undefined}
+              class:list={['lang-pill', { 'is-active': code === lang }]}
+            >
+              {code.toUpperCase()}
+            </a>
+          ))}
+        </div>
+      </div>
     </header>
     <main id="main"><slot /></main>
     <footer class="site-footer">
-      <a class="brand" href="/"><strong>{name}</strong><span>{tagline}</span></a>
+      <a class="brand" href={withLang('/', lang)}><strong>{name}</strong><span>{tagline}</span></a>
       <p class="footer-author">{author}</p>
-      <div class="footer-socials"><SocialIcons centered /></div>
+      <div class="footer-socials"><SocialIcons centered lang={lang} /></div>
     </footer>
   </body>
 </html>
