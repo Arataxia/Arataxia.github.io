@@ -1,0 +1,20 @@
+---
+import { fallbackImage, primaryCategory } from '../lib/blog';
+const { entries } = Astro.props;
+---
+{entries.length === 0 ? <p>게시된 글이 없습니다.</p> : (
+  <div class="post-grid">
+    {entries.map(({ data }) => {
+      const category = primaryCategory(data.categories);
+      return (
+        <article class="post-card">
+          <h3><a href={data.route}>{data.title}</a></h3>
+          {category && <p class="byline"><span>in</span>{' '}<a href={category.route}>{category.name}</a></p>}
+          <a href={data.route} tabindex="-1" aria-hidden="true">
+            <img src={data.image ?? fallbackImage} alt="" loading="lazy" decoding="async" width="400" height="300" />
+          </a>
+        </article>
+      );
+    })}
+  </div>
+)}

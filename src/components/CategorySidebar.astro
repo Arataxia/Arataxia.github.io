@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { terms } from '../lib/blog';
+import { site } from '../site';
+
+const { entries, currentId } = Astro.props as { entries: CollectionEntry<'posts'>[]; currentId?: number };
+type Category = (typeof terms.category)[number];
+
+function rows(parent = 0, depth = 0): { term: Category; depth: number }[] {
+  return terms.category.filter(term => term.parent === parent).flatMap(term => [
+    { term, depth }, ...rows(term.id, depth + 1),
+  ]);
+}
+
+const counts = new Map(terms.category.map(term => [term.id, entries.filter(({ data }) => data.categories.includes(term.id)).length]));
+---
+<aside class="post-sidebar">
+  <h2 class="sidebar-author"><img src="/author-avatar.png" width="42" height="42" alt="" />{site.author}</h2>
+  <hr />
+  <nav aria-label="블로그 카테고리">
+    <h3>Category</h3>
+    <ul class="category-tree">
+      {rows().map(({ term, depth }) => <li style={`--depth: ${depth}`}>
+        <a href={term.route} aria-current={term.id === currentId ? 'true' : undefined}>
+          {term.name} <span>({counts.get(term.id)})</span>
+        </a>
+      </li>)}
+    </ul>
+  </nav>
+  <hr />
+</aside>

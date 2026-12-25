@@ -1,0 +1,234 @@
+/* Font faces from the WordPress home template, served locally. */
+
+@font-face {
+  font-family:"Libre Bodoni";
+  font-style:normal;
+  font-weight:400;
+  font-display:fallback;
+  src:url('/fonts/Xm-H45qDWDYULr5OfyZudXzSBgY2oMBGte6I1fwWnZcOb3U3s.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:"Libre Bodoni";
+  font-style:normal;
+  font-weight:500;
+  font-display:fallback;
+  src:url('/fonts/Xm-H45qDWDYULr5OfyZudXzSBgY2oMBGte6L9fwWnZcOb3U3s.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:"Libre Bodoni";
+  font-style:normal;
+  font-weight:600;
+  font-display:fallback;
+  src:url('/fonts/Xm-H45qDWDYULr5OfyZudXzSBgY2oMBGte6FNYwWnZcOb3U3s.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:"Libre Bodoni";
+  font-style:normal;
+  font-weight:700;
+  font-display:fallback;
+  src:url('/fonts/Xm-H45qDWDYULr5OfyZudXzSBgY2oMBGte6GpYwWnZcOb3U3s.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:"Libre Bodoni";
+  font-style:italic;
+  font-weight:400;
+  font-display:fallback;
+  src:url('/fonts/Xm4-H45qDWDYULr5OfyZud9xBKfuwNnnsVZ_UUcKS_TccTyQ3syLg.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:"Libre Bodoni";
+  font-style:italic;
+  font-weight:500;
+  font-display:fallback;
+  src:url('/fonts/Xm4-H45qDWDYULr5OfyZud9xBKfuwNnnsVZ_UUcGy_TccTyQ3syLg.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:"Libre Bodoni";
+  font-style:italic;
+  font-weight:600;
+  font-display:fallback;
+  src:url('/fonts/Xm4-H45qDWDYULr5OfyZud9xBKfuwNnnsVZ_UUc9yjTccTyQ3syLg.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:"Libre Bodoni";
+  font-style:italic;
+  font-weight:700;
+  font-display:fallback;
+  src:url('/fonts/Xm4-H45qDWDYULr5OfyZud9xBKfuwNnnsVZ_UUczijTccTyQ3syLg.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:Pretendard;
+  font-style:normal;
+  font-weight:900;
+  font-display:fallback;
+  src:url('/fonts/Pretendard-Black.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:Pretendard;
+  font-style:normal;
+  font-weight:700;
+  font-display:fallback;
+  src:url('/fonts/Pretendard-Bold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:Pretendard;
+  font-style:normal;
+  font-weight:800;
+  font-display:fallback;
+  src:url('/fonts/Pretendard-ExtraBold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:Pretendard;
+  font-style:normal;
+  font-weight:200;
+  font-display:fallback;
+  src:url('/fonts/Pretendard-ExtraLight.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:Pretendard;
+  font-style:normal;
+  font-weight:300;
+  font-display:fallback;
+  src:url('/fonts/Pretendard-Light.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:Pretendard;
+  font-style:normal;
+  font-weight:500;
+  font-display:fallback;
+  src:url('/fonts/Pretendard-Medium.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:Pretendard;
+  font-style:normal;
+  font-weight:400;
+  font-display:fallback;
+  src:url('/fonts/Pretendard-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:Pretendard;
+  font-style:normal;
+  font-weight:600;
+  font-display:fallback;
+  src:url('/fonts/Pretendard-SemiBold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:Pretendard;
+  font-style:normal;
+  font-weight:100;
+  font-display:fallback;
+  src:url('/fonts/Pretendard-Thin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:"Times Newer Roman";
+  font-style:normal;
+  font-weight:700;
+  font-display:fallback;
+  src:url('/fonts/TimesNewerRoman-Bold.otf') format('opentype');
+}
+
+@font-face {
+  font-family:"Times Newer Roman";
+  font-style:italic;
+  font-weight:700;
+  font-display:fallback;
+  src:url('/fonts/TimesNewerRoman-BoldItalic.otf') format('opentype');
+}
+
+@font-face {
+  font-family:"Times Newer Roman";
+  font-style:italic;
+  font-weight:400;
+  font-display:fallback;
+  src:url('/fonts/TimesNewerRoman-Italic.otf') format('opentype');
+}
+
+@font-face {
+  font-family:"Times Newer Roman";
+  font-style:normal;
+  font-weight:400;
+  font-display:fallback;
+  src:url('/fonts/ChosunGs.ttf') format('truetype');
+}
+
+@font-face {
+  font-family:SF_HambakSnow;
+  font-style:normal;
+  font-weight:800;
+  font-display:fallback;
+  src:url('/fonts/SF_HambakSnow.woff') format('woff');
+}
+
+@font-face {
+  font-family:"Gapyeong Hanseokbong";
+  font-style:normal;
+  font-weight:300;
+  font-display:fallback;
+  src:url('/fonts/GapyeongHanseokbong-Light.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:"Gapyeong Hanseokbong";
+  font-style:normal;
+  font-weight:700;
+  font-display:fallback;
+  src:url('/fonts/GapyeongHanseokbong-Bold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:"Gapyeong Hanseokbong";
+  font-style:normal;
+  font-weight:400;
+  font-display:fallback;
+  src:url('/fonts/GapyeongHanseokbong-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:Inter;
+  font-style:normal;
+  font-weight:300 900;
+  font-display:fallback;
+  src:url('/fonts/Inter-VariableFont_slnt,wght.woff2') format('woff2');
+  font-stretch:normal;
+}
+
+@font-face {
+  font-family:Cardo;
+  font-style:normal;
+  font-weight:400;
+  font-display:fallback;
+  src:url('/fonts/cardo_normal_400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:Cardo;
+  font-style:normal;
+  font-weight:700;
+  font-display:fallback;
+  src:url('/fonts/cardo_normal_700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family:Cardo;
+  font-style:italic;
+  font-weight:400;
+  font-display:fallback;
+  src:url('/fonts/cardo_italic_400.woff2') format('woff2');
+}

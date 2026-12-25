@@ -1,0 +1,61 @@
+---
+import { render } from 'astro:content';
+import RelatedPosts from './RelatedPosts.astro';
+import ArticleToc from './ArticleToc.astro';
+import { primaryCategory, terms } from '../lib/blog';
+const { entry, older, newer, all } = Astro.props;
+const { data } = entry;
+const category = primaryCategory(data.categories);
+const related = all?.filter(({ data }) => category && data.categories.includes(category.id)) ?? [];
+const { Content, headings } = await render(entry);
+---
+<article class="article">
+  <header class="article-header">
+    <h1>{data.title}</h1>
+    {entry.collection === 'posts' && <div class="post-meta"><time datetime={data.date.toISOString()}>{new Intl.DateTimeFormat('ko-KR', { dateStyle: 'long', timeZone: 'UTC' }).format(data.date)}</time>{category && <a href={category.route}>{category.name}</a>}</div>}
+  </header>
+  {entry.collection === 'posts' && <ArticleToc headings={headings} />}
+  <div class="prose" data-prose><Content /></div>
+  {category && related.length > 0 && <RelatedPosts entries={related} category={category.name} currentRoute={data.route} />}
+  {data.tags.length > 0 && <ul class="tags" aria-label="태그">
+    {terms.tag.filter(term => data.tags.includes(term.id)).map(term => <li><a href={term.route}>#{term.name}</a></li>)}
+  </ul>}
+  {entry.collection === 'posts' && <nav class="adjacent" aria-label="이전 글과 다음 글">
+    {older && <a href={older.data.route}><span>← 이전 글</span>{older.data.title}</a>}
+    {newer && <a href={newer.data.route}><span>다음 글 →</span>{newer.data.title}</a>}
+  </nav>}
+  <dialog id="image-viewer" aria-label="확대 이미지">
+    <form method="dialog"><button aria-label="닫기">×</button></form>
+    <div id="image-stage"></div>
+  </dialog>
+</article>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#image-viewer');
+  const stage = document.querySelector('#image-stage');
+  if (dialog && stage) {
+    for (const img of document.querySelectorAll<HTMLImageElement>('[data-prose] img')) {
+      const original = img.closest('a');
+      if (original && !original.pathname.startsWith('/uploads/')) continue;
+      const link = original ?? document.createElement('a');
+      if (!original) {
+        link.href = img.src;
+        img.before(link);
+        link.append(img);
+      }
+      link.setAttribute('aria-label', img.alt ? img.alt + ' 확대' : '이미지 확대');
+      link.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const fullImage = new Image();
+        fullImage.src = link.href;
+        fullImage.alt = img.alt;
+        stage.replaceChildren(fullImage);
+        dialog.showModal();
+      });
+    }
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => stage.replaceChildren());
+  }
+</script>

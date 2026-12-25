@@ -1,0 +1,31 @@
+---
+import '../styles/fonts.css';
+import '../styles/site.css';
+import { site } from '../site';
+const { title } = Astro.props;
+const { name, tagline, author } = site;
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? title + ' · ' + name : name + ' · ' + tagline}</title>
+    <meta name="author" content={author} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" type="image/png" href="/uploads/2025/10/Y4.png" />
+  </head>
+  <body>
+    <a class="skip" href="#main">본문으로</a>
+    <header class="masthead">
+      <a class="brand" href="/"><strong>{name}</strong><span>{tagline}</span></a>
+      <nav aria-label="주 메뉴">
+        <a href="/about/">소개</a>
+        <a href="/sitemap/">사이트 맵</a>
+        <a href="/search/">검색</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer"><a class="brand" href="/"><strong>{name}</strong><span>{tagline}</span></a><p class="footer-author">{author}</p></footer>
+  </body>
+</html>
