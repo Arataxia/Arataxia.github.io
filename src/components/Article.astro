@@ -9,7 +9,7 @@ const category = primaryCategory(data.categories);
 const related = all?.filter(({ data }) => category && data.categories.includes(category.id)) ?? [];
 const { Content, headings } = await render(entry);
 ---
-<article class="article">
+<article class="article" data-route={data.route}>
   <header class="article-header">
     <h1>{data.title}</h1>
     {entry.collection === 'posts' && <div class="post-meta"><time datetime={data.date.toISOString()}>{new Intl.DateTimeFormat('ko-KR', { dateStyle: 'long', timeZone: 'UTC' }).format(data.date)}</time>{category && <a href={category.route}>{category.name}</a>}</div>}
@@ -20,9 +20,15 @@ const { Content, headings } = await render(entry);
   {data.tags.length > 0 && <ul class="tags" aria-label="태그">
     {terms.tag.filter(term => data.tags.includes(term.id)).map(term => <li><a href={term.route}>#{term.name}</a></li>)}
   </ul>}
-  {entry.collection === 'posts' && <nav class="adjacent" aria-label="이전 글과 다음 글">
-    {older && <a href={older.data.route}><span>← 이전 글</span>{older.data.title}</a>}
-    {newer && <a href={newer.data.route}><span>다음 글 →</span>{newer.data.title}</a>}
+  {entry.collection === 'posts' && (older || newer) && <nav class="adjacent" aria-label="이전 글과 다음 글">
+    {older && <a class="adjacent-link adjacent-prev" href={older.data.route}>
+      <span class="adjacent-label">← 이전 글</span>
+      <strong class="adjacent-title">{older.data.title}</strong>
+    </a>}
+    {newer && <a class="adjacent-link adjacent-next" href={newer.data.route}>
+      <span class="adjacent-label">다음 글 →</span>
+      <strong class="adjacent-title">{newer.data.title}</strong>
+    </a>}
   </nav>}
   <dialog id="image-viewer" aria-label="확대 이미지">
     <form method="dialog"><button aria-label="닫기">×</button></form>
