@@ -2,6 +2,7 @@
 import '../styles/fonts.css';
 import '../styles/site.css';
 import { site } from '../site';
+import SocialIcons from '../components/SocialIcons.astro';
 const { title } = Astro.props;
 const { name, tagline, author } = site;
 ---
@@ -26,6 +27,10 @@ const { name, tagline, author } = site;
       </nav>
     </header>
     <main id="main"><slot /></main>
-    <footer class="site-footer"><a class="brand" href="/"><strong>{name}</strong><span>{tagline}</span></a><p class="footer-author">{author}</p></footer>
+    <footer class="site-footer">
+      <a class="brand" href="/"><strong>{name}</strong><span>{tagline}</span></a>
+      <p class="footer-author">{author}</p>
+      <div class="footer-socials"><SocialIcons centered /></div>
+    </footer>
   </body>
 </html>

@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { terms } from '../lib/blog';
 import { site } from '../site';
+import SocialIcons from './SocialIcons.astro';
 
 const { entries, currentId } = Astro.props as { entries: CollectionEntry<'posts'>[]; currentId?: number };
 type Category = (typeof terms.category)[number];
@@ -47,5 +48,9 @@ const counts = new Map(terms.category.map(term => [term.id, entries.filter(({ da
         </li>
       ))}
     </ul>
+  </section>
+  <section class="sidebar-socials" aria-label="소셜 링크">
+    <h3>Social</h3>
+    <SocialIcons compact />
   </section>
 </aside>

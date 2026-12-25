@@ -230,6 +230,40 @@ main:has(.post-layout) { width: min(1320px, 100% - 2 * min(4rem, 5vw)); padding-
 .site-ref-list em { font-style: normal; font-weight: 400; font-size: .74rem; color: #666; }
 .site-ref-list span { font-size: .74rem; color: #5a5956; font-family: var(--prose-font); }
 .site-ref-list a:hover strong { color: #4a0e0e; text-decoration: underline; }
+.sidebar-socials { margin-top: .85rem; }
+.footer-socials { margin-top: .95rem; }
+.social-icons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+.social-icons.is-centered { justify-content: center; }
+.social-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid #d0cfca;
+  background: rgb(255 255 255 / 42%);
+  color: #222120;
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+.social-icons.is-compact .social-btn { width: 30px; height: 30px; }
+a.social-btn:hover,
+a.social-btn:focus-visible {
+  background: rgb(255 255 255 / 80%);
+  border-color: #9b9a95;
+  color: #4a0e0e;
+}
+.social-btn.is-pending {
+  opacity: .52;
+  cursor: default;
+}
 
 .category-related-box {
   margin: 40px 0;

@@ -10,4 +10,9 @@ export const site = {
       url: '',
     },
   ],
+  socials: [
+    { id: 'youtube', label: 'YouTube', url: '' },
+    { id: 'instagram', label: 'Instagram', url: '' },
+    { id: 'threads', label: 'Threads', url: '' },
+  ] as const,
 };
