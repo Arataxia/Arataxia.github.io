@@ -222,6 +222,14 @@ main:has(.post-layout) { width: min(1320px, 100% - 2 * min(4rem, 5vw)); padding-
 .category-tree a:hover, .category-tree [aria-current] { text-decoration: underline; }
 .category-tree [aria-current] { color: #4a0e0e; }
 .category-tree span { color: #555; }
+.sidebar-sites { margin-top: .7rem; }
+.site-ref-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.site-ref-list a,
+.site-ref-pending { display: grid; gap: .18rem; text-decoration: none; line-height: 1.45; word-break: keep-all; }
+.site-ref-list strong { font-size: .82rem; font-weight: 700; color: #222120; }
+.site-ref-list em { font-style: normal; font-weight: 400; font-size: .74rem; color: #666; }
+.site-ref-list span { font-size: .74rem; color: #5a5956; font-family: var(--prose-font); }
+.site-ref-list a:hover strong { color: #4a0e0e; text-decoration: underline; }
 
 .category-related-box {
   margin: 40px 0;

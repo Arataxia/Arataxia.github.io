@@ -28,4 +28,24 @@ const counts = new Map(terms.category.map(term => [term.id, entries.filter(({ da
     </ul>
   </nav>
   <hr />
+  <section class="sidebar-sites" aria-label="그 외 사이트">
+    <h3>Sites</h3>
+    <ul class="site-ref-list">
+      {site.companionSites.map((ref) => (
+        <li>
+          {ref.url ? (
+            <a href={ref.url} target="_blank" rel="noopener noreferrer">
+              <strong>{ref.name} ↗</strong>
+              <span>{ref.desc}</span>
+            </a>
+          ) : (
+            <div class="site-ref-pending">
+              <strong>{ref.name} <em>(오픈 예정)</em></strong>
+              <span>{ref.desc}</span>
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+  </section>
 </aside>
