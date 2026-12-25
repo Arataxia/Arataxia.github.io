@@ -26,6 +26,7 @@ h1, h2, h3, h4, h5, h6 { font-family: var(--heading-font); font-weight: 400; lin
 .skip { position: absolute; left: 1rem; top: -10rem; z-index: 2; background: #fff; padding: .5rem; }
 .skip:focus { top: 1rem; }
 .masthead {
+  position: relative;
   min-height: 115px;
   padding: min(2.5rem, 3vw);
   display: flex;
@@ -49,12 +50,15 @@ h1, h2, h3, h4, h5, h6 { font-family: var(--heading-font); font-weight: 400; lin
   gap: .5rem;
 }
 .lang-switcher {
+  position: absolute;
+  right: min(2.5rem, 3vw);
+  bottom: .55rem;
   display: inline-flex;
   align-items: center;
   border: 1px solid rgb(255 255 255 / 32%);
   border-radius: 5px;
   overflow: hidden;
-  background: rgb(0 0 0 / 22%);
+  background: rgb(0 0 0 / 26%);
 }
 .lang-pill {
   padding: .2rem .5rem;
@@ -397,6 +401,7 @@ dialog img { max-width: 94vw; max-height: 82vh; width: auto; height: auto; displ
 @media (max-width: 540px) {
   main, .site-footer { width: calc(100% - 2.2rem); }
   .masthead { min-height: 115px; padding-inline: 1.1rem; flex-wrap: wrap; }
+  .lang-switcher { position: static; margin-top: .35rem; }
   .post-grid, .adjacent { grid-template-columns: 1fr; }
   .adjacent-next { grid-column: auto; }
 }
