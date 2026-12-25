@@ -49,14 +49,10 @@ const counts = new Map(
         <li>
           {ref.url ? (
             <a href={ref.url} target="_blank" rel="noopener noreferrer">
-              <strong>- {ui.sidebar.researchSiteName[lang]} ↗</strong>
-              <span>{ui.sidebar.researchSiteDesc[lang]}</span>
+              - {ui.sidebar.researchSiteName[lang]} ↗
             </a>
           ) : (
-            <div class="site-ref-pending">
-              <strong>- {ui.sidebar.researchSiteName[lang]} <em>{ui.sidebar.comingSoon[lang]}</em></strong>
-              <span>{ui.sidebar.researchSiteDesc[lang]}</span>
-            </div>
+            <span class="site-ref-pending">- {ui.sidebar.researchSiteName[lang]}</span>
           )}
         </li>
       ))}

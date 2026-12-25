@@ -73,8 +73,8 @@ export const ui = {
     comingSoon: { ko: '(오픈 예정)', en: '(Coming Soon)', ja: '(公開予定)' },
     pendingSuffix: { ko: '(준비 중)', en: '(Coming Soon)', ja: '(準備中)' },
     researchSiteName: {
-      ko: '연구 · 전공 아카이브',
-      en: 'Research & Study Archive',
+      ko: '전공/연구 아카이브',
+      en: 'Research Archive',
       ja: '研究・専攻アーカイブ',
     },
     researchSiteDesc: {

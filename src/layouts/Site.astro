@@ -44,7 +44,7 @@ const canonicalUrl = origin + withLang(basePath, lang);
               aria-current={code === lang ? 'true' : undefined}
               class:list={['lang-pill', { 'is-active': code === lang }]}
             >
-              {code.toUpperCase()}
+              {code === 'ja' ? 'JP' : code.toUpperCase()}
             </a>
           ))}
         </div>
