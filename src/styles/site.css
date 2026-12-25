@@ -26,7 +26,9 @@ h1, h2, h3, h4, h5, h6 { font-family: var(--heading-font); font-weight: 400; lin
 .skip { position: absolute; left: 1rem; top: -10rem; z-index: 2; background: #fff; padding: .5rem; }
 .skip:focus { top: 1rem; }
 .masthead {
-  position: relative;
+  position: sticky;
+  top: 0;
+  z-index: 30;
   min-height: 115px;
   padding: min(2.5rem, 3vw);
   display: flex;
@@ -34,8 +36,24 @@ h1, h2, h3, h4, h5, h6 { font-family: var(--heading-font); font-weight: 400; lin
   align-items: center;
   gap: 1rem;
   color: #fafafa;
-  background: linear-gradient(#1118, #1118), #373737 url("/uploads/2025/10/junyak_monotone_willaiam_turner_background_Ouroboros_and_hero_ece52993-e0b6-4287-bbfe-8e13fb7172fd_0-1-scaled-1.png") center / cover;
+  background: linear-gradient(#1118, #1118), #373737 url("/uploads/2025/10/junyak_monotone_willaiam_turner_background_Ouroboros_and_hero_ece52993-e0b6-4287-bbfe-8e13fb7172fd_0-1-scaled-1.webp") center / cover;
   box-shadow: 0 4px 9px #17171730;
+  transition: min-height .2s ease, padding .2s ease, box-shadow .2s ease;
+}
+.masthead.is-scrolled {
+  min-height: 54px;
+  padding: .5rem min(2.5rem, 3vw);
+  box-shadow: 0 4px 14px #17171748;
+}
+.masthead.is-scrolled .brand strong { font-size: clamp(1.1rem, 1.05rem + .4vw, 1.32rem); }
+.masthead.is-scrolled .brand span { display: none; }
+.masthead.is-scrolled .masthead-right {
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+}
+.masthead.is-scrolled .lang-switcher {
+  position: static;
 }
 .masthead a, .site-footer a { text-decoration: none; }
 .masthead a:hover, .site-footer a:hover { text-decoration: underline; }
@@ -213,7 +231,7 @@ main:has(.post-layout) { width: min(1320px, 100% - 2 * min(4rem, 5vw)); padding-
   text-decoration: underline;
   text-underline-offset: .22em;
 }
-.prose :is(h2, h3)[id] { scroll-margin-top: 3.75rem; }
+.prose :is(h2, h3)[id] { scroll-margin-top: 4.5rem; }
 .prose :is(h2, h3):target { text-decoration: underline; text-decoration-color: #a7a6a2; text-underline-offset: .25em; }
 @media (prefers-reduced-motion: no-preference) { html:has(.toc) { scroll-behavior: smooth; } }
 .tags { padding: 0; list-style: none; font-size: .85rem; }
@@ -300,9 +318,9 @@ main:has(.post-layout) { width: min(1320px, 100% - 2 * min(4rem, 5vw)); padding-
 
 .post-sidebar {
   position: sticky;
-  top: 60px;
+  top: 74px;
   align-self: start;
-  max-height: calc(100dvh - 75px);
+  max-height: calc(100dvh - 88px);
   overflow: auto;
   padding: 6px 0;
   font-family: var(--display-font);

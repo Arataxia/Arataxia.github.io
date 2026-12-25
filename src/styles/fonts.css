@@ -161,14 +161,6 @@
 }
 
 @font-face {
-  font-family:"Times Newer Roman";
-  font-style:normal;
-  font-weight:400;
-  font-display:fallback;
-  src:url('/fonts/ChosunGs.ttf') format('truetype');
-}
-
-@font-face {
   font-family:SF_HambakSnow;
   font-style:normal;
   font-weight:800;

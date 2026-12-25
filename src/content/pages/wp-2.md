@@ -5,7 +5,7 @@ date: "2025-10-06T12:51:42"
 wordpressId: 2
 categories: []
 tags: []
-image: "/uploads/2025/10/castle-and-sea.png"
+image: "/uploads/2025/10/castle-and-sea.webp"
 imageAlt: ""
 ---
 

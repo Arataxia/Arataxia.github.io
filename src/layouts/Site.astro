@@ -56,5 +56,21 @@ const canonicalUrl = origin + withLang(basePath, lang);
       <p class="footer-author">{author}</p>
       <div class="footer-socials"><SocialIcons centered lang={lang} /></div>
     </footer>
+    <script is:inline>
+      (() => {
+        const header = document.querySelector('.masthead');
+        if (!header) return;
+        let compact = false;
+        const update = () => {
+          const next = window.scrollY > 48;
+          if (next !== compact) {
+            compact = next;
+            header.classList.toggle('is-scrolled', compact);
+          }
+        };
+        window.addEventListener('scroll', update, { passive: true });
+        update();
+      })();
+    </script>
   </body>
 </html>

@@ -32,7 +32,7 @@ export interface LocalizedEntry {
   baseRoute: string;
 }
 
-export const fallbackImage = '/uploads/2025/10/castle-and-sea.png';
+export const fallbackImage = '/uploads/2025/10/castle-and-sea.webp';
 
 export const posts = async () => (await getCollection('posts')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
