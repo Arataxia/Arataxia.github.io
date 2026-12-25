@@ -20,9 +20,11 @@ imageAlt: ""
     -   [3.1 영양보급](/category/nutrition/) (0)
     -   [3.2 육체단련](/category/workout/) (0)
     -   [3.3 정신수행](/category/meditation/) (0)
-    -   [3.4 바이오해킹](/category/bio_hacking/) (0)
--   [4.목표/행동](/category/planning/) (0)
-    -   [4.1 버킷/페인 리스트](/category/4-1-%EB%B2%84%ED%82%B7%EB%A6%AC%EC%8A%A4%ED%8A%B8/) (0)
+    -   [3.4 생체실험](/category/bio_hacking/) (0)
+-   [4\. 유희/탐닉](/category/play/) (0)
+    -   [4.1 게임](/category/game/) (0)
+    -   [4.2 문화/음악](/category/culture/) (0)
+    -   [4.3 스포츠](/category/sports/) (0)
 
 \[Archives\]
 

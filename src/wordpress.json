@@ -66,24 +66,38 @@
       },
       {
         "id": 233,
-        "name": "3.4 바이오해킹",
+        "name": "3.4 생체실험",
         "slug": "bio_hacking",
         "route": "/category/bio_hacking/",
         "parent": 223
       },
       {
-        "id": 344,
-        "name": "4.1 버킷/페인 리스트",
-        "slug": "4-1-버킷리스트",
-        "route": "/category/4-1-%EB%B2%84%ED%82%B7%EB%A6%AC%EC%8A%A4%ED%8A%B8/",
-        "parent": 332
+        "id": 400,
+        "name": "4. 유희/탐닉",
+        "slug": "play",
+        "route": "/category/play/",
+        "parent": 0
       },
       {
-        "id": 332,
-        "name": "4.목표/행동",
-        "slug": "planning",
-        "route": "/category/planning/",
-        "parent": 0
+        "id": 401,
+        "name": "4.1 게임",
+        "slug": "game",
+        "route": "/category/game/",
+        "parent": 400
+      },
+      {
+        "id": 402,
+        "name": "4.2 문화/음악",
+        "slug": "culture",
+        "route": "/category/culture/",
+        "parent": 400
+      },
+      {
+        "id": 403,
+        "name": "4.3 스포츠",
+        "slug": "sports",
+        "route": "/category/sports/",
+        "parent": 400
       }
     ],
     "tag": [
