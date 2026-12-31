@@ -62,54 +62,66 @@ const ungrouped = entries.filter((item) => !assigned.has(item.baseRoute));
     <ol class="outline-root">
       {resolved.map((section) => (
         <li class="outline-section">
-          <h2 class="outline-heading">
-            {section.code && <span class="outline-code">{section.code}.</span>}
-            <span class="outline-title">{section.title[lang]}</span>
-            <span class="outline-count">({section.count})</span>
-          </h2>
+          <details class="outline-details" open>
+            <summary class="outline-summary">
+              <h2 class="outline-heading">
+                {section.code && <span class="outline-code">{section.code}.</span>}
+                <span class="outline-title">{section.title[lang]}</span>
+                <span class="outline-count">({section.count})</span>
+              </h2>
+            </summary>
 
-          {section.posts.length > 0 && (
-            <ul class="outline-branch">
-              {section.posts.map((item) => (
-                <SeriesOutlineItem item={item} lang={lang} />
-              ))}
-            </ul>
-          )}
+            {section.posts.length > 0 && (
+              <ul class="outline-branch">
+                {section.posts.map((item) => (
+                  <SeriesOutlineItem item={item} lang={lang} />
+                ))}
+              </ul>
+            )}
 
-          {section.children.length > 0 && (
-            <ol class="outline-subgroups">
-              {section.children.map((child) => (
-                <li class="outline-subgroup">
-                  <h3 class="outline-subheading">
-                    {child.code && <span class="outline-code">{child.code}.</span>}
-                    <span class="outline-title">{child.title[lang]}</span>
-                    <span class="outline-count">({child.posts.length})</span>
-                  </h3>
-                  {child.posts.length > 0 && (
-                    <ul class="outline-branch">
-                      {child.posts.map((item) => (
-                        <SeriesOutlineItem item={item} lang={lang} isSub />
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ol>
-          )}
+            {section.children.length > 0 && (
+              <ol class="outline-subgroups">
+                {section.children.map((child) => (
+                  <li class="outline-subgroup">
+                    <details class="outline-details is-sub" open>
+                      <summary class="outline-summary is-sub">
+                        <h3 class="outline-subheading">
+                          {child.code && <span class="outline-code">{child.code}.</span>}
+                          <span class="outline-title">{child.title[lang]}</span>
+                          <span class="outline-count">({child.posts.length})</span>
+                        </h3>
+                      </summary>
+                      {child.posts.length > 0 && (
+                        <ul class="outline-branch">
+                          {child.posts.map((item) => (
+                            <SeriesOutlineItem item={item} lang={lang} isSub />
+                          ))}
+                        </ul>
+                      )}
+                    </details>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </details>
         </li>
       ))}
 
       {ungrouped.length > 0 && (
         <li class="outline-section">
-          <h2 class="outline-heading">
-            <span class="outline-title">{ui.archive.ungrouped[lang]}</span>
-            <span class="outline-count">({ungrouped.length})</span>
-          </h2>
-          <ul class="outline-branch">
-            {ungrouped.map((item) => (
-              <SeriesOutlineItem item={item} lang={lang} />
-            ))}
-          </ul>
+          <details class="outline-details" open>
+            <summary class="outline-summary">
+              <h2 class="outline-heading">
+                <span class="outline-title">{ui.archive.ungrouped[lang]}</span>
+                <span class="outline-count">({ungrouped.length})</span>
+              </h2>
+            </summary>
+            <ul class="outline-branch">
+              {ungrouped.map((item) => (
+                <SeriesOutlineItem item={item} lang={lang} />
+              ))}
+            </ul>
+          </details>
         </li>
       )}
     </ol>

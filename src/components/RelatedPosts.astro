@@ -31,13 +31,20 @@ function resolvePosts(routes: string[] = []): LocalizedEntry[] {
 
 const resolvedOutline = outlineSections?.map((section) => {
   const posts = resolvePosts(section.routes);
-  const children = (section.children ?? []).map((child) => ({
-    ...child,
-    posts: resolvePosts(child.routes),
-  }));
-  return { ...section, posts, children };
+  const children = (section.children ?? []).map((child) => {
+    const childPosts = resolvePosts(child.routes);
+    const hasCurrent = childPosts.some((item) => item.baseRoute === currentRoute);
+    return { ...child, posts: childPosts, hasCurrent };
+  });
+  const count = posts.length + children.reduce((sum, child) => sum + child.posts.length, 0);
+  const hasCurrent =
+    posts.some((item) => item.baseRoute === currentRoute) ||
+    children.some((child) => child.hasCurrent);
+  return { ...section, posts, children, count, hasCurrent };
 });
+
 const ungrouped = outlineSections ? entries.filter((item) => !assigned.has(item.baseRoute)) : [];
+const ungroupedHasCurrent = ungrouped.some((item) => item.baseRoute === currentRoute);
 
 function itemMeta(item: LocalizedEntry) {
   const { data } = item.entry;
@@ -59,10 +66,108 @@ const pages = Math.ceil(entries.length / perPage);
     <ol class="related-outline" data-related-outline>
       {resolvedOutline.map((section) => (
         <li class="related-outline-section">
-          <p class="related-outline-heading">{section.title[lang]}</p>
-          {section.posts.length > 0 && (
+          <details class="related-outline-details" open={section.hasCurrent}>
+            <summary class="related-outline-summary">
+              <span class="related-outline-heading">{section.title[lang]}</span>
+              <span class="outline-count">({section.count})</span>
+            </summary>
+
+            {section.posts.length > 0 && (
+              <ul class="related-outline-branch">
+                {section.posts.map((item) => {
+                  const meta = itemMeta(item);
+                  return (
+                    <li class="related-outline-leaf">
+                      <a
+                        class="related-outline-link"
+                        href={withLang(item.baseRoute, lang)}
+                        aria-current={item.baseRoute === currentRoute ? 'page' : undefined}
+                      >
+                        <span class="outline-dot" aria-hidden="true"></span>
+                        <span class="related-outline-title">{item.entry.data.title}</span>
+                      </a>
+                      <span class="related-outline-meta">
+                        <span
+                          class:list={['status-badge', meta.isUpdated ? 'is-updated' : 'is-new']}
+                          data-status-badge
+                          data-status-date={meta.displayDate.toISOString()}
+                          hidden={!meta.isRecent}
+                        >
+                          {meta.isUpdated ? ui.archive.badgeUpdated[lang] : ui.archive.badgeNew[lang]}
+                        </span>
+                        <span class="outline-version-date">
+                          <span class="outline-version">{meta.version}</span>
+                          <span class="outline-sep" aria-hidden="true">·</span>
+                          <time datetime={meta.displayDate.toISOString()}>{formatShortDate(meta.displayDate)}</time>
+                        </span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {section.children.length > 0 && (
+              <ol class="related-outline-subgroups">
+                {section.children.map((child) => (
+                  <li class="related-outline-subgroup">
+                    <details class="related-outline-details is-sub" open={child.hasCurrent}>
+                      <summary class="related-outline-summary is-sub">
+                        <span class="related-outline-subheading">{child.title[lang]}</span>
+                        <span class="outline-count">({child.posts.length})</span>
+                      </summary>
+                      {child.posts.length > 0 && (
+                        <ul class="related-outline-branch">
+                          {child.posts.map((item) => {
+                            const meta = itemMeta(item);
+                            return (
+                              <li class="related-outline-leaf">
+                                <a
+                                  class="related-outline-link"
+                                  href={withLang(item.baseRoute, lang)}
+                                  aria-current={item.baseRoute === currentRoute ? 'page' : undefined}
+                                >
+                                  <span class="outline-dot is-sub" aria-hidden="true"></span>
+                                  <span class="related-outline-title">{item.entry.data.title}</span>
+                                </a>
+                                <span class="related-outline-meta">
+                                  <span
+                                    class:list={['status-badge', meta.isUpdated ? 'is-updated' : 'is-new']}
+                                    data-status-badge
+                                    data-status-date={meta.displayDate.toISOString()}
+                                    hidden={!meta.isRecent}
+                                  >
+                                    {meta.isUpdated ? ui.archive.badgeUpdated[lang] : ui.archive.badgeNew[lang]}
+                                  </span>
+                                  <span class="outline-version-date">
+                                    <span class="outline-version">{meta.version}</span>
+                                    <span class="outline-sep" aria-hidden="true">·</span>
+                                    <time datetime={meta.displayDate.toISOString()}>{formatShortDate(meta.displayDate)}</time>
+                                  </span>
+                                </span>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </details>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </details>
+        </li>
+      ))}
+
+      {ungrouped.length > 0 && (
+        <li class="related-outline-section">
+          <details class="related-outline-details" open={ungroupedHasCurrent}>
+            <summary class="related-outline-summary">
+              <span class="related-outline-heading">{ui.archive.ungrouped[lang]}</span>
+              <span class="outline-count">({ungrouped.length})</span>
+            </summary>
             <ul class="related-outline-branch">
-              {section.posts.map((item) => {
+              {ungrouped.map((item) => {
                 const meta = itemMeta(item);
                 return (
                   <li class="related-outline-leaf">
@@ -93,87 +198,7 @@ const pages = Math.ceil(entries.length / perPage);
                 );
               })}
             </ul>
-          )}
-          {section.children.length > 0 && (
-            <ol class="related-outline-subgroups">
-              {section.children.map((child) => (
-                <li class="related-outline-subgroup">
-                  <p class="related-outline-subheading">{child.title[lang]}</p>
-                  {child.posts.length > 0 && (
-                    <ul class="related-outline-branch">
-                      {child.posts.map((item) => {
-                        const meta = itemMeta(item);
-                        return (
-                          <li class="related-outline-leaf">
-                            <a
-                              class="related-outline-link"
-                              href={withLang(item.baseRoute, lang)}
-                              aria-current={item.baseRoute === currentRoute ? 'page' : undefined}
-                            >
-                              <span class="outline-dot is-sub" aria-hidden="true"></span>
-                              <span class="related-outline-title">{item.entry.data.title}</span>
-                            </a>
-                            <span class="related-outline-meta">
-                              <span
-                                class:list={['status-badge', meta.isUpdated ? 'is-updated' : 'is-new']}
-                                data-status-badge
-                                data-status-date={meta.displayDate.toISOString()}
-                                hidden={!meta.isRecent}
-                              >
-                                {meta.isUpdated ? ui.archive.badgeUpdated[lang] : ui.archive.badgeNew[lang]}
-                              </span>
-                              <span class="outline-version-date">
-                                <span class="outline-version">{meta.version}</span>
-                                <span class="outline-sep" aria-hidden="true">·</span>
-                                <time datetime={meta.displayDate.toISOString()}>{formatShortDate(meta.displayDate)}</time>
-                              </span>
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ol>
-          )}
-        </li>
-      ))}
-      {ungrouped.length > 0 && (
-        <li class="related-outline-section">
-          <p class="related-outline-heading">{ui.archive.ungrouped[lang]}</p>
-          <ul class="related-outline-branch">
-            {ungrouped.map((item) => {
-              const meta = itemMeta(item);
-              return (
-                <li class="related-outline-leaf">
-                  <a
-                    class="related-outline-link"
-                    href={withLang(item.baseRoute, lang)}
-                    aria-current={item.baseRoute === currentRoute ? 'page' : undefined}
-                  >
-                    <span class="outline-dot" aria-hidden="true"></span>
-                    <span class="related-outline-title">{item.entry.data.title}</span>
-                  </a>
-                  <span class="related-outline-meta">
-                    <span
-                      class:list={['status-badge', meta.isUpdated ? 'is-updated' : 'is-new']}
-                      data-status-badge
-                      data-status-date={meta.displayDate.toISOString()}
-                      hidden={!meta.isRecent}
-                    >
-                      {meta.isUpdated ? ui.archive.badgeUpdated[lang] : ui.archive.badgeNew[lang]}
-                    </span>
-                    <span class="outline-version-date">
-                      <span class="outline-version">{meta.version}</span>
-                      <span class="outline-sep" aria-hidden="true">·</span>
-                      <time datetime={meta.displayDate.toISOString()}>{formatShortDate(meta.displayDate)}</time>
-                    </span>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+          </details>
         </li>
       )}
     </ol>

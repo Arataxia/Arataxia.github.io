@@ -38,7 +38,7 @@ let tocLinks = 0;
 for (const [path, $] of documents) {
   if (!$('main .post-layout').length) continue;
   postCount++;
-  const headings = $('[data-prose] h2, [data-prose] h3').toArray().map((heading) => $(heading).attr('id'));
+  const headings = $('[data-prose] h2, [data-prose] h3, [data-prose] h4, [data-prose] h5').toArray().map((heading) => $(heading).attr('id'));
   const links = $('.toc a').toArray().map((link) => $(link).attr('href'));
   assert(headings.every(Boolean), 'Missing heading id: ' + path);
   assert.equal(new Set(headings).size, headings.length, 'Duplicate heading id: ' + path);
