@@ -59,14 +59,14 @@ const showBanner = lang !== 'ko' && (isFallback || isAutoTranslated);
 
   {isPost && <ArticleToc headings={headings} lang={lang} />}
   <div class="prose" data-prose><Content /></div>
-  {isPost && headings.some((h) => h.depth >= 2 && h.depth <= 4) && (
+  {isPost && headings.some((h) => h.depth >= 2 && h.depth <= 5) && (
     <script is:inline>
       (() => {
         const script = document.currentScript;
         const article = script?.closest('article');
         const toc = article?.querySelector(':scope > .toc');
         const prose = article?.querySelector(':scope > [data-prose]');
-        const firstSection = prose?.querySelector('h2, h3');
+        const firstSection = prose?.querySelector('h2, h3, h4, h5');
         if (toc && prose && firstSection && firstSection !== prose.firstElementChild) {
           firstSection.before(toc);
         }
