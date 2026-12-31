@@ -173,7 +173,7 @@ const githubEditUrl = `https://github.com/Arataxia/Arataxia.github.io/edit/main/
       if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
       if (event.code === 'KeyE' && event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey) {
         event.preventDefault();
-        window.open(editUrl, '_blank', 'noopener');
+        window.location.href = editUrl;
       }
     });
   }
