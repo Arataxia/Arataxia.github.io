@@ -364,7 +364,7 @@ main:has(.post-layout) { width: min(1320px, 100% - 2 * min(4rem, 5vw)); padding-
   border-radius: 6px;
   border: 1px solid #d0cfca;
   background: rgb(255 255 255 / 42%);
-  color: #222120;
+  color: inherit;
   display: inline-grid;
   place-items: center;
   text-decoration: none;

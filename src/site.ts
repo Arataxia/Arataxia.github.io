@@ -11,8 +11,8 @@ export const site = {
     },
   ],
   socials: [
-    { id: 'youtube', label: 'YouTube', url: '' },
-    { id: 'instagram', label: 'Instagram', url: '' },
-    { id: 'threads', label: 'Threads', url: '' },
+    { id: 'youtube', label: 'YouTube', url: 'https://www.youtube.com/@kyeon_yu' },
+    { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/kyeon_yu' },
+    { id: 'threads', label: 'Threads', url: 'https://www.threads.net/@kyeon_yu' },
   ] as const,
 };
