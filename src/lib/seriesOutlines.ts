@@ -16,7 +16,7 @@ export const seriesOutlines: Record<number, SeriesOutlineSection[]> = {
         en: 'Cognitive Mechanics of MBTI',
         ja: 'MBTIの認知力学',
       },
-      routes: ['/ataraxia/28/'],
+      routes: ['/ataraxia/28/', '/ataraxia/mbti-cognitive-mechanics/'],
     },
     {
       title: {

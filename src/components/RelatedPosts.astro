@@ -1,33 +1,200 @@
 ---
-import type { LocalizedEntry } from '../lib/blog';
+import { formatShortDate, type LocalizedEntry } from '../lib/blog';
+import { seriesOutlines } from '../lib/seriesOutlines';
 import { ui, withLang, type Lang } from '../lib/i18n';
 
-const { entries, category, currentRoute, lang = 'ko' } = Astro.props as {
+const RECENT_DAYS = 30;
+
+const { entries, category, categoryId, currentRoute, lang = 'ko' } = Astro.props as {
   entries: LocalizedEntry[];
   category: string;
+  categoryId?: number;
   currentRoute: string;
   lang?: Lang;
 };
+
+const outlineSections = categoryId ? seriesOutlines[categoryId] : undefined;
+const byRoute = new Map(entries.map((item) => [item.baseRoute, item]));
+const assigned = new Set<string>();
+
+function resolvePosts(routes: string[] = []): LocalizedEntry[] {
+  const result: LocalizedEntry[] = [];
+  for (const route of routes) {
+    const item = byRoute.get(route);
+    if (item) {
+      assigned.add(route);
+      result.push(item);
+    }
+  }
+  return result;
+}
+
+const resolvedOutline = outlineSections?.map((section) => {
+  const posts = resolvePosts(section.routes);
+  const children = (section.children ?? []).map((child) => ({
+    ...child,
+    posts: resolvePosts(child.routes),
+  }));
+  return { ...section, posts, children };
+});
+const ungrouped = outlineSections ? entries.filter((item) => !assigned.has(item.baseRoute)) : [];
+
+function itemMeta(item: LocalizedEntry) {
+  const { data } = item.entry;
+  const version = data.version ?? 'v1';
+  const isUpdated = Boolean(data.updated);
+  const displayDate = data.updated ?? data.date;
+  const ageMs = Date.now() - displayDate.getTime();
+  const isRecent = ageMs >= -86400_000 && ageMs <= RECENT_DAYS * 86400_000;
+  return { version, isUpdated, displayDate, isRecent };
+}
+
 const perPage = 10;
 const pages = Math.ceil(entries.length / perPage);
 ---
 <section class="category-related-box" aria-labelledby="related-title">
   <h2 id="related-title">[{category}]</h2>
   <hr />
-  <ul class="related-list">
-    {entries.map(({ entry, baseRoute }, index) => (
-      <li class="related-item" data-page={Math.floor(index / perPage) + 1}>
-        <a href={withLang(baseRoute, lang)} aria-current={baseRoute === currentRoute ? 'page' : undefined}>
-          {entry.data.title}
-        </a>
-      </li>
-    ))}
-  </ul>
-  {pages > 1 && <nav class="related-pagination" aria-label="Related posts pagination" hidden>
-    <button type="button" data-step="-1">{ui.related.prev[lang]}</button>
-    {Array.from({ length: pages }, (_, index) => <button type="button" data-to={index + 1} aria-label={`Page ${index + 1}`}>{index + 1}</button>)}
-    <button type="button" data-step="1">{ui.related.next[lang]}</button>
-  </nav>}
+  {resolvedOutline ? (
+    <ol class="related-outline" data-related-outline>
+      {resolvedOutline.map((section) => (
+        <li class="related-outline-section">
+          <p class="related-outline-heading">{section.title[lang]}</p>
+          {section.posts.length > 0 && (
+            <ul class="related-outline-branch">
+              {section.posts.map((item) => {
+                const meta = itemMeta(item);
+                return (
+                  <li class="related-outline-leaf">
+                    <a
+                      class="related-outline-link"
+                      href={withLang(item.baseRoute, lang)}
+                      aria-current={item.baseRoute === currentRoute ? 'page' : undefined}
+                    >
+                      <span class="outline-dot" aria-hidden="true"></span>
+                      <span class="related-outline-title">{item.entry.data.title}</span>
+                    </a>
+                    <span class="related-outline-meta">
+                      <span
+                        class:list={['status-badge', meta.isUpdated ? 'is-updated' : 'is-new']}
+                        data-status-badge
+                        data-status-date={meta.displayDate.toISOString()}
+                        hidden={!meta.isRecent}
+                      >
+                        {meta.isUpdated ? ui.archive.badgeUpdated[lang] : ui.archive.badgeNew[lang]}
+                      </span>
+                      <span class="outline-version-date">
+                        <span class="outline-version">{meta.version}</span>
+                        <span class="outline-sep" aria-hidden="true">·</span>
+                        <time datetime={meta.displayDate.toISOString()}>{formatShortDate(meta.displayDate)}</time>
+                      </span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {section.children.length > 0 && (
+            <ol class="related-outline-subgroups">
+              {section.children.map((child) => (
+                <li class="related-outline-subgroup">
+                  <p class="related-outline-subheading">{child.title[lang]}</p>
+                  {child.posts.length > 0 && (
+                    <ul class="related-outline-branch">
+                      {child.posts.map((item) => {
+                        const meta = itemMeta(item);
+                        return (
+                          <li class="related-outline-leaf">
+                            <a
+                              class="related-outline-link"
+                              href={withLang(item.baseRoute, lang)}
+                              aria-current={item.baseRoute === currentRoute ? 'page' : undefined}
+                            >
+                              <span class="outline-dot is-sub" aria-hidden="true"></span>
+                              <span class="related-outline-title">{item.entry.data.title}</span>
+                            </a>
+                            <span class="related-outline-meta">
+                              <span
+                                class:list={['status-badge', meta.isUpdated ? 'is-updated' : 'is-new']}
+                                data-status-badge
+                                data-status-date={meta.displayDate.toISOString()}
+                                hidden={!meta.isRecent}
+                              >
+                                {meta.isUpdated ? ui.archive.badgeUpdated[lang] : ui.archive.badgeNew[lang]}
+                              </span>
+                              <span class="outline-version-date">
+                                <span class="outline-version">{meta.version}</span>
+                                <span class="outline-sep" aria-hidden="true">·</span>
+                                <time datetime={meta.displayDate.toISOString()}>{formatShortDate(meta.displayDate)}</time>
+                              </span>
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+        </li>
+      ))}
+      {ungrouped.length > 0 && (
+        <li class="related-outline-section">
+          <p class="related-outline-heading">{ui.archive.ungrouped[lang]}</p>
+          <ul class="related-outline-branch">
+            {ungrouped.map((item) => {
+              const meta = itemMeta(item);
+              return (
+                <li class="related-outline-leaf">
+                  <a
+                    class="related-outline-link"
+                    href={withLang(item.baseRoute, lang)}
+                    aria-current={item.baseRoute === currentRoute ? 'page' : undefined}
+                  >
+                    <span class="outline-dot" aria-hidden="true"></span>
+                    <span class="related-outline-title">{item.entry.data.title}</span>
+                  </a>
+                  <span class="related-outline-meta">
+                    <span
+                      class:list={['status-badge', meta.isUpdated ? 'is-updated' : 'is-new']}
+                      data-status-badge
+                      data-status-date={meta.displayDate.toISOString()}
+                      hidden={!meta.isRecent}
+                    >
+                      {meta.isUpdated ? ui.archive.badgeUpdated[lang] : ui.archive.badgeNew[lang]}
+                    </span>
+                    <span class="outline-version-date">
+                      <span class="outline-version">{meta.version}</span>
+                      <span class="outline-sep" aria-hidden="true">·</span>
+                      <time datetime={meta.displayDate.toISOString()}>{formatShortDate(meta.displayDate)}</time>
+                    </span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </li>
+      )}
+    </ol>
+  ) : (
+    <>
+      <ul class="related-list">
+        {entries.map(({ entry, baseRoute }, index) => (
+          <li class="related-item" data-page={Math.floor(index / perPage) + 1}>
+            <a href={withLang(baseRoute, lang)} aria-current={baseRoute === currentRoute ? 'page' : undefined}>
+              {entry.data.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+      {pages > 1 && <nav class="related-pagination" aria-label="Related posts pagination" hidden>
+        <button type="button" data-step="-1">{ui.related.prev[lang]}</button>
+        {Array.from({ length: pages }, (_, index) => <button type="button" data-to={index + 1} aria-label={`Page ${index + 1}`}>{index + 1}</button>)}
+        <button type="button" data-step="1">{ui.related.next[lang]}</button>
+      </nav>}
+    </>
+  )}
   <hr />
 </section>
 <script>
@@ -56,5 +223,19 @@ const pages = Math.ceil(entries.length / perPage);
     });
     show(1);
     pagination.hidden = false;
+  }
+
+  const relatedOutline = document.querySelector<HTMLElement>('[data-related-outline]');
+  if (relatedOutline) {
+    const RECENT_MS = 30 * 86400 * 1000;
+    const now = Date.now();
+    for (const badge of relatedOutline.querySelectorAll<HTMLElement>('[data-status-badge]')) {
+      const raw = badge.getAttribute('data-status-date');
+      if (!raw) continue;
+      const ts = Date.parse(raw);
+      if (Number.isNaN(ts)) continue;
+      const age = now - ts;
+      badge.hidden = !(age >= -86400_000 && age <= RECENT_MS);
+    }
   }
 </script>

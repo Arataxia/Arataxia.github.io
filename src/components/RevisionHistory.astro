@@ -11,27 +11,58 @@ export interface RevisionLogItem {
   previousVersion?: string;
 }
 
-const { revisions, currentVersion = 'v1', baseRoute, lang = 'ko' } = Astro.props as {
+const { revisions, initialDate, currentVersion = 'v1', baseRoute, lang = 'ko' } = Astro.props as {
   revisions: RevisionLogItem[];
+  initialDate: Date;
   currentVersion?: string;
   baseRoute: string;
   lang?: Lang;
 };
 
-const sorted = [...revisions].sort((a, b) => b.date.getTime() - a.date.getTime());
-const latest = sorted[0];
+// Sort chronologically so each update row links to its own archived snapshot if superseded later.
+const asc = [...revisions].sort((a, b) => a.date.getTime() - b.date.getTime());
 
-function archiveHref(item: RevisionLogItem): string | undefined {
-  if (item.previousArchive) {
-    return withLang(item.previousArchive, lang);
-  }
-  if (item.previousVersion) {
-    return withLang(revisionArchiveRoute(baseRoute, item.previousVersion), lang);
-  }
-  return undefined;
+interface VersionRow {
+  version: string;
+  date: Date;
+  changed?: string[];
+  reason?: string;
+  note?: string;
+  href?: string;
+  isCurrent: boolean;
 }
+
+const archiveByVersion = new Map<string, string>();
+for (const item of asc) {
+  if (item.previousVersion) {
+    const href = item.previousArchive
+      ? withLang(item.previousArchive, lang)
+      : withLang(revisionArchiveRoute(baseRoute, item.previousVersion), lang);
+    archiveByVersion.set(item.previousVersion, href);
+  }
+}
+
+const rows: VersionRow[] = [
+  {
+    version: 'v1',
+    date: initialDate,
+    note: ui.revision.initialNote[lang],
+    href: archiveByVersion.get('v1'),
+    isCurrent: currentVersion === 'v1',
+  },
+  ...asc.map((item) => ({
+    version: item.version,
+    date: item.date,
+    changed: Array.isArray(item.changed) ? item.changed : [item.changed],
+    reason: item.reason,
+    href: archiveByVersion.get(item.version),
+    isCurrent: item.version === currentVersion,
+  })),
+];
+
+const latestDate = rows[rows.length - 1]?.date ?? initialDate;
 ---
-{sorted.length > 0 && latest && (
+{asc.length > 0 && (
   <section class="revision-section" aria-labelledby="revision-history-heading">
     <details id="revision-history" class="revision-box">
       <summary class="revision-summary">
@@ -40,47 +71,63 @@ function archiveHref(item: RevisionLogItem): string | undefined {
         </span>
         <span class="revision-summary-meta">
           <span class="version-pill">{currentVersion}</span>
-          <time datetime={latest.date.toISOString()}>{formatShortDate(latest.date)}</time>
+          <time datetime={latestDate.toISOString()}>{formatShortDate(latestDate)}</time>
         </span>
       </summary>
-      <ol class="revision-list">
-        {sorted.map((item) => {
-          const href = archiveHref(item);
-          const changes = Array.isArray(item.changed) ? item.changed : [item.changed];
-          return (
-            <li class="revision-item">
-              <div class="revision-item-head">
-                <span class="version-pill">{item.version}</span>
-                <time class="revision-item-date" datetime={item.date.toISOString()}>
-                  {formatShortDate(item.date)}
-                </time>
-              </div>
-              <dl class="revision-dl">
-                <dt>{ui.revision.changedLabel[lang]}</dt>
-                <dd>
-                  {changes.length === 1 ? (
-                    <p>{changes[0]}</p>
-                  ) : (
-                    <ul>
-                      {changes.map((line) => <li>{line}</li>)}
-                    </ul>
+      <div class="revision-table-wrap">
+        <table class="revision-table">
+          <thead>
+            <tr>
+              <th>{ui.revision.colVersion[lang]}</th>
+              <th>{ui.revision.colDate[lang]}</th>
+              <th>{ui.revision.colSummary[lang]}</th>
+              <th>{ui.revision.colLink[lang]}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr class:list={{ 'is-current': row.isCurrent }}>
+                <td class="rev-col-ver">
+                  <span class="version-pill">{row.version}</span>
+                </td>
+                <td class="rev-col-date">
+                  <time datetime={row.date.toISOString()}>{formatShortDate(row.date)}</time>
+                </td>
+                <td class="rev-col-body">
+                  {row.note && <p class="rev-note">{row.note}</p>}
+                  {row.changed && row.changed.length > 0 && (
+                    <div class="rev-detail">
+                      <strong>{ui.revision.changedLabel[lang]}</strong>
+                      {row.changed.length === 1 ? (
+                        <p>{row.changed[0]}</p>
+                      ) : (
+                        <ul>
+                          {row.changed.map((line) => <li>{line}</li>)}
+                        </ul>
+                      )}
+                    </div>
                   )}
-                </dd>
-                <dt>{ui.revision.reasonLabel[lang]}</dt>
-                <dd><p>{item.reason}</p></dd>
-              </dl>
-              {href && (
-                <p class="revision-archive-link">
-                  <a href={href}>
-                    {item.previousVersion ? `${item.previousVersion} · ` : ''}
-                    {ui.revision.viewPrevious[lang]} →
-                  </a>
-                </p>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+                  {row.reason && (
+                    <div class="rev-detail">
+                      <strong>{ui.revision.reasonLabel[lang]}</strong>
+                      <p>{row.reason}</p>
+                    </div>
+                  )}
+                </td>
+                <td class="rev-col-link">
+                  {row.isCurrent ? (
+                    <span class="rev-current-label">{ui.revision.currentVersion[lang]}</span>
+                  ) : row.href ? (
+                    <a class="rev-view-link" href={row.href}>{ui.revision.checkVersion[lang]} →</a>
+                  ) : (
+                    <span class="rev-current-label">-</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </details>
   </section>
 )}

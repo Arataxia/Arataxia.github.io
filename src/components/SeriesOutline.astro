@@ -155,16 +155,5 @@ const ungrouped = entries.filter((item) => !assigned.has(item.baseRoute));
       const age = now - ts;
       badge.hidden = !(age >= -86400_000 && age <= RECENT_MS);
     }
-
-    for (const toggle of root.querySelectorAll('[data-changelog-toggle]')) {
-      toggle.addEventListener('click', () => {
-        const leaf = toggle.closest('[data-outline-leaf]');
-        const panel = leaf?.querySelector('[data-changelog-panel]');
-        if (!panel) return;
-        const expanded = toggle.getAttribute('aria-expanded') === 'true';
-        toggle.setAttribute('aria-expanded', String(!expanded));
-        panel.hidden = expanded;
-      });
-    }
   })();
 </script>

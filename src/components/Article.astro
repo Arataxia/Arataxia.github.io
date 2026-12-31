@@ -33,19 +33,17 @@ const showBanner = lang !== 'ko' && (isFallback || isAutoTranslated);
     <h1>{data.title}</h1>
     {isPost && (
       <div class="post-meta">
-        <time datetime={data.date.toISOString()}>
-          {new Intl.DateTimeFormat(localeTag(lang), { dateStyle: 'long', timeZone: 'UTC' }).format(data.date)}
+        {category && <a class="post-meta-category" href={withLang(category.route, lang)}>{categoryName}</a>}
+        <time datetime={(data.updated ?? data.date).toISOString()}>
+          {formatShortDate(data.updated ?? data.date)}
         </time>
-        {data.updated && (
-          <span class="post-meta-updated">
-            {ui.revision.updatedLabel[lang]} {formatShortDate(data.updated)}
-          </span>
+        {data.revisions && data.revisions.length > 0 ? (
+          <a class="version-pill is-interactive" href="#revision-history" data-open-history>
+            {data.version ?? 'v1'}
+          </a>
+        ) : (
+          <span class="version-pill">{data.version ?? 'v1'}</span>
         )}
-        <span class="version-pill">{data.version ?? 'v1'}</span>
-        {data.revisions && data.revisions.length > 0 && (
-          <a class="post-meta-history" href="#revision-history">{ui.revision.jumpToHistory[lang]}</a>
-        )}
-        {category && <a href={withLang(category.route, lang)}>{categoryName}</a>}
       </div>
     )}
   </header>
@@ -64,13 +62,20 @@ const showBanner = lang !== 'ko' && (isFallback || isAutoTranslated);
   {isPost && data.revisions && data.revisions.length > 0 && (
     <RevisionHistory
       revisions={data.revisions}
+      initialDate={data.date}
       currentVersion={data.version ?? 'v1'}
       baseRoute={baseRoute}
       lang={lang}
     />
   )}
   {category && categoryName && related.length > 0 && (
-    <RelatedPosts entries={related} category={categoryName} currentRoute={baseRoute} lang={lang} />
+    <RelatedPosts
+      entries={related}
+      category={categoryName}
+      categoryId={category.id}
+      currentRoute={baseRoute}
+      lang={lang}
+    />
   )}
   {data.tags.length > 0 && (
     <ul class="tags" aria-label="Tags">
@@ -128,5 +133,12 @@ const showBanner = lang !== 'ko' && (isFallback || isAutoTranslated);
       if (event.target === dialog) dialog.close();
     });
     dialog.addEventListener('close', () => stage.replaceChildren());
+  }
+
+  for (const trigger of document.querySelectorAll<HTMLAnchorElement>('[data-open-history]')) {
+    trigger.addEventListener('click', () => {
+      const box = document.querySelector<HTMLDetailsElement>('#revision-history');
+      if (box) box.open = true;
+    });
   }
 </script>
