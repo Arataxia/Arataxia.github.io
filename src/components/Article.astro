@@ -27,8 +27,18 @@ const categoryName = category ? categoryLabel(category.id, category.name, lang) 
 const related = all?.filter(({ entry: e }) => category && e.data.categories.includes(category.id)) ?? [];
 const { Content, headings } = await render(entry);
 const showBanner = lang !== 'ko' && (isFallback || isAutoTranslated);
+const collectionDirs: Record<string, string> = {
+  posts: 'src/content/posts',
+  postsEn: 'src/content/posts-en',
+  postsJa: 'src/content/posts-ja',
+  pages: 'src/content/pages',
+  pagesEn: 'src/content/pages-en',
+  pagesJa: 'src/content/pages-ja',
+};
+const sourcePath = (entry.filePath ?? `${collectionDirs[entry.collection]}/${entry.id}.md`).replace(/\\/g, '/');
+const githubEditUrl = `https://github.com/Arataxia/Arataxia.github.io/edit/main/${sourcePath}`;
 ---
-<article class="article" data-route={baseRoute}>
+<article class="article" data-route={baseRoute} data-edit-url={githubEditUrl}>
   <header class="article-header">
     <h1>{data.title}</h1>
     {isPost && (
@@ -153,6 +163,18 @@ const showBanner = lang !== 'ko' && (isFallback || isAutoTranslated);
     trigger.addEventListener('click', () => {
       const box = document.querySelector<HTMLDetailsElement>('#revision-history');
       if (box) box.open = true;
+    });
+  }
+
+  const editUrl = document.querySelector<HTMLElement>('article[data-edit-url]')?.dataset.editUrl;
+  if (editUrl) {
+    window.addEventListener('keydown', (event) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      if (event.code === 'KeyE' && event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey) {
+        event.preventDefault();
+        window.open(editUrl, '_blank', 'noopener');
+      }
     });
   }
 </script>

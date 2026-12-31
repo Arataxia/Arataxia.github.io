@@ -593,13 +593,12 @@ main:has(.post-layout) { width: min(1320px, 100% - 2 * min(4rem, 5vw)); padding-
 .toc h2,
 .prose .toc h2 { margin: 0 0 .55rem; font: 800 1rem/1.35 var(--display-font); color: #222120; }
 .toc ul { margin: 0; padding: 0; list-style: none; }
-.toc-tree { display: grid; gap: .22rem; }
-.toc-branch {
-  margin: .24rem 0 .34rem .55rem;
-  padding-inline-start: 1.4rem;
-  border-inline-start: 1.5px solid #c9c8c4;
+.toc .toc-tree { display: grid; gap: .2rem; }
+.toc .toc-branch {
+  margin: .14rem 0 .28rem;
+  padding-inline-start: 1.35rem;
   display: grid;
-  gap: .2rem;
+  gap: .16rem;
 }
 .toc-item {
   display: grid;
