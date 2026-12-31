@@ -16,7 +16,7 @@ translation: "manual"
 -   [1\. Enjoyment / Critique](/en/category/1_review/) (0)
     -   [1.1 Reading Notes](/en/category/reading-ko/) (0)
 -   [2\. Thought / Creation](/en/category/learning/) (17)
-    -   [2.1 Phenomenology of MBTI](/en/category/mbti%EC%9D%98-%ED%98%84%EC%83%81%ED%95%99/) (17)
+    -   [2.1 Cognitive Mechanics of MBTI](/en/category/mbti%EC%9D%98-%ED%98%84%EC%83%81%ED%95%99/) (17)
 -   [3\. Care / Practice](/en/category/life_style/) (0)
     -   [3.1 Nutrition](/en/category/nutrition/) (0)
     -   [3.2 Physical Training](/en/category/workout/) (0)

@@ -3,6 +3,8 @@ import Site from '../layouts/Site.astro';
 import Article from '../components/Article.astro';
 import CategorySidebar from '../components/CategorySidebar.astro';
 import Grid from '../components/PostGrid.astro';
+import SeriesOutline from '../components/SeriesOutline.astro';
+import { seriesOutlines } from '../lib/seriesOutlines';
 import {
   localizedPages,
   localizedPosts,
@@ -80,6 +82,7 @@ export async function getStaticPaths() {
             lang,
             mode: 'archive',
             title: displayName,
+            categoryId: kind === 'category' ? term.id : undefined,
             entries: all.filter(({ entry }) =>
               (kind === 'category' ? entry.data.categories : entry.data.tags).includes(term.id),
             ),
@@ -109,6 +112,7 @@ const props = Astro.props as {
   lang: Lang;
   mode: 'home' | 'article' | 'archive';
   title?: string;
+  categoryId?: number;
   entries?: LocalizedEntry[];
   pinned?: LocalizedEntry;
   page?: number;
@@ -119,6 +123,7 @@ const props = Astro.props as {
   newer?: LocalizedEntry;
 };
 const lang = props.lang ?? 'ko';
+const outlineSections = props.categoryId ? seriesOutlines[props.categoryId] : undefined;
 ---
 <Site
   lang={lang}
@@ -153,6 +158,10 @@ const lang = props.lang ?? 'ko';
 
   {props.mode === 'archive' && props.entries && <>
     <h1 class="section-title">{props.title}</h1>
-    <Grid entries={props.entries} lang={lang} />
+    {outlineSections ? (
+      <SeriesOutline sections={outlineSections} entries={props.entries} lang={lang} />
+    ) : (
+      <Grid entries={props.entries} lang={lang} />
+    )}
   </>}
 </Site>

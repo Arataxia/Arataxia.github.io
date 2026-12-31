@@ -1,0 +1,177 @@
+---
+import PostGrid from './PostGrid.astro';
+import type { LocalizedEntry } from '../lib/blog';
+import type { SeriesOutlineSection } from '../lib/seriesOutlines';
+import { ui, withLang, type Lang } from '../lib/i18n';
+
+const { sections, entries, lang = 'ko' } = Astro.props as {
+  sections: SeriesOutlineSection[];
+  entries: LocalizedEntry[];
+  lang?: Lang;
+};
+
+const byRoute = new Map(entries.map((item) => [item.baseRoute, item]));
+const assigned = new Set<string>();
+
+function resolvePosts(routes: string[] = []): LocalizedEntry[] {
+  const result: LocalizedEntry[] = [];
+  for (const route of routes) {
+    const item = byRoute.get(route);
+    if (item) {
+      assigned.add(route);
+      result.push(item);
+    }
+  }
+  return result;
+}
+
+const resolved = sections.map((section) => {
+  const posts = resolvePosts(section.routes);
+  const children = (section.children ?? []).map((child) => ({
+    ...child,
+    posts: resolvePosts(child.routes),
+  }));
+  const count = posts.length + children.reduce((sum, child) => sum + child.posts.length, 0);
+  return { ...section, posts, children, count };
+});
+
+const ungrouped = entries.filter((item) => !assigned.has(item.baseRoute));
+
+function formatDate(date: Date): string {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(date.getUTCDate()).padStart(2, '0');
+  return `${y}.${m}.${d}`;
+}
+---
+<div class="series-archive" data-series-archive>
+  <div class="series-view-bar" role="group" aria-label={ui.archive.viewAria[lang]}>
+    <button
+      type="button"
+      class="series-view-btn is-active"
+      data-view-btn="outline"
+      aria-pressed="true"
+    >
+      {ui.archive.outlineView[lang]}
+    </button>
+    <button
+      type="button"
+      class="series-view-btn"
+      data-view-btn="grid"
+      aria-pressed="false"
+    >
+      {ui.archive.gridView[lang]}
+    </button>
+  </div>
+
+  <div class="series-outline" data-series-view="outline">
+    <ol class="outline-root">
+      {resolved.map((section) => (
+        <li class="outline-section">
+          <h2 class="outline-heading">
+            <span class="outline-code">{section.code}.</span>
+            <span class="outline-title">{section.title[lang]}</span>
+            <span class="outline-count">({section.count})</span>
+          </h2>
+
+          {section.posts.length > 0 && (
+            <ul class="outline-branch">
+              {section.posts.map((item) => (
+                <li class="outline-leaf">
+                  <a class="outline-post-link" href={withLang(item.baseRoute, lang)}>
+                    <span class="outline-dot" aria-hidden="true"></span>
+                    <span class="outline-post-title">{item.entry.data.title}</span>
+                    <time class="outline-date" datetime={item.entry.data.date.toISOString()}>
+                      {formatDate(item.entry.data.date)}
+                    </time>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {section.children.length > 0 && (
+            <ol class="outline-subgroups">
+              {section.children.map((child) => (
+                <li class="outline-subgroup">
+                  <h3 class="outline-subheading">
+                    <span class="outline-code">{child.code}.</span>
+                    <span class="outline-title">{child.title[lang]}</span>
+                    <span class="outline-count">({child.posts.length})</span>
+                  </h3>
+                  {child.posts.length > 0 && (
+                    <ul class="outline-branch">
+                      {child.posts.map((item) => (
+                        <li class="outline-leaf">
+                          <a class="outline-post-link" href={withLang(item.baseRoute, lang)}>
+                            <span class="outline-dot is-sub" aria-hidden="true"></span>
+                            <span class="outline-post-title">{item.entry.data.title}</span>
+                            <time class="outline-date" datetime={item.entry.data.date.toISOString()}>
+                              {formatDate(item.entry.data.date)}
+                            </time>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+        </li>
+      ))}
+
+      {ungrouped.length > 0 && (
+        <li class="outline-section">
+          <h2 class="outline-heading">
+            <span class="outline-code">·</span>
+            <span class="outline-title">{ui.archive.ungrouped[lang]}</span>
+            <span class="outline-count">({ungrouped.length})</span>
+          </h2>
+          <ul class="outline-branch">
+            {ungrouped.map((item) => (
+              <li class="outline-leaf">
+                <a class="outline-post-link" href={withLang(item.baseRoute, lang)}>
+                  <span class="outline-dot" aria-hidden="true"></span>
+                  <span class="outline-post-title">{item.entry.data.title}</span>
+                  <time class="outline-date" datetime={item.entry.data.date.toISOString()}>
+                    {formatDate(item.entry.data.date)}
+                  </time>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </li>
+      )}
+    </ol>
+  </div>
+
+  <div class="series-grid-panel" data-series-view="grid" hidden>
+    <PostGrid entries={entries} lang={lang} />
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-series-archive]');
+    if (!root) return;
+    const buttons = root.querySelectorAll('[data-view-btn]');
+    const panels = root.querySelectorAll('[data-series-view]');
+    const setView = (target) => {
+      for (const btn of buttons) {
+        const active = btn.getAttribute('data-view-btn') === target;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      }
+      for (const panel of panels) {
+        panel.hidden = panel.getAttribute('data-series-view') !== target;
+      }
+    };
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-view-btn');
+        if (target) setView(target);
+      });
+    }
+  })();
+</script>

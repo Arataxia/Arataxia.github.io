@@ -23,7 +23,7 @@ export const categoryNames: Record<number, Record<Lang, string>> = {
   324: { ko: '1. 향유/비평', en: '1. Enjoyment / Critique', ja: '1. 享有・批評' },
   328: { ko: '1.1 독서기록', en: '1.1 Reading Notes', ja: '1.1 読書記録' },
   326: { ko: '2. 사유/생산', en: '2. Thought / Creation', ja: '2. 思惟・生産' },
-  334: { ko: '2.1 MBTI의 현상학', en: '2.1 Phenomenology of MBTI', ja: '2.1 MBTIの現象学' },
+  334: { ko: '2.1 MBTI의 인지역학', en: '2.1 Cognitive Mechanics of MBTI', ja: '2.1 MBTIの認知力学' },
   223: { ko: '3. 관리/수행', en: '3. Care / Practice', ja: '3. 管理・修行' },
   229: { ko: '3.1 영양보급', en: '3.1 Nutrition', ja: '3.1 栄養補給' },
   225: { ko: '3.2 육체단련', en: '3.2 Physical Training', ja: '3.2 肉体鍛錬' },
@@ -56,6 +56,12 @@ export const ui = {
   },
   toc: {
     title: { ko: '목차', en: 'Contents', ja: '目次' },
+  },
+  archive: {
+    viewAria: { ko: '보기 방식', en: 'View mode', ja: '表示形式' },
+    outlineView: { ko: '목차 보기', en: 'Outline', ja: '目次表示' },
+    gridView: { ko: '카드 보기', en: 'Cards', ja: 'カード表示' },
+    ungrouped: { ko: '기타 글', en: 'Other Posts', ja: 'その他の記事' },
   },
   adjacent: {
     aria: { ko: '이전 글과 다음 글', en: 'Previous and next posts', ja: '前後の記事' },
