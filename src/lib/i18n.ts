@@ -62,6 +62,27 @@ export const ui = {
     outlineView: { ko: '목차 보기', en: 'Outline', ja: '目次表示' },
     gridView: { ko: '카드 보기', en: 'Cards', ja: 'カード表示' },
     ungrouped: { ko: '기타 글', en: 'Other Posts', ja: 'その他の記事' },
+    badgeNew: { ko: 'NEW', en: 'NEW', ja: 'NEW' },
+    badgeUpdated: { ko: 'UPDATED', en: 'UPDATED', ja: 'UPDATED' },
+    changelogToggle: { ko: '변경 내역', en: 'Changes', ja: '更新内容' },
+  },
+  revision: {
+    updatedLabel: { ko: '수정', en: 'Updated', ja: '更新' },
+    historyTitle: { ko: '업데이트 이력', en: 'Revision History', ja: '更新履歴' },
+    changedLabel: { ko: '바뀐 내용', en: 'What changed', ja: '変更内容' },
+    reasonLabel: { ko: '바꾼 이유 (나의 생각)', en: 'Why I changed it', ja: '変更理由（筆者の考え）' },
+    viewPrevious: { ko: '이전 버전 아카이브 보기', en: 'View archived version', ja: '旧版アーカイブを見る' },
+    jumpToHistory: { ko: '이력 보기', en: 'History', ja: '履歴' },
+    archiveBannerPrefix: {
+      ko: '이 글은 수정 전 아카이브 버전입니다',
+      en: 'You are viewing an archived earlier version',
+      ja: 'このページは改訂前のアーカイブ版です',
+    },
+    backToLatest: {
+      ko: '최신 버전으로 이동',
+      en: 'Go to latest version',
+      ja: '最新版へ戻る',
+    },
   },
   adjacent: {
     aria: { ko: '이전 글과 다음 글', en: 'Previous and next posts', ja: '前後の記事' },

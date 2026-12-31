@@ -114,3 +114,21 @@ export async function localizedPages(lang: Lang): Promise<LocalizedEntry[]> {
 
 export const pageLink = (page: number, lang: Lang = 'ko') =>
   withLang(page === 1 ? '/' : '/page/' + page + '/', lang);
+
+export type RevisionEntry = CollectionEntry<'revisions'>;
+
+export const revisionSnapshots = async (): Promise<RevisionEntry[]> =>
+  await getCollection('revisions');
+
+export function revisionArchiveRoute(parentRoute: string, version: string): string {
+  const cleanParent = parentRoute.endsWith('/') ? parentRoute : `${parentRoute}/`;
+  const cleanVersion = version.replace(/^\/+|\/+$/g, '');
+  return `${cleanParent}${cleanVersion}/`;
+}
+
+export function formatShortDate(date: Date): string {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(date.getUTCDate()).padStart(2, '0');
+  return `${y}.${m}.${d}`;
+}

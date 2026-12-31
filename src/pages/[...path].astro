@@ -4,19 +4,25 @@ import Article from '../components/Article.astro';
 import CategorySidebar from '../components/CategorySidebar.astro';
 import Grid from '../components/PostGrid.astro';
 import SeriesOutline from '../components/SeriesOutline.astro';
+import RevisionArchiveArticle from '../components/RevisionArchiveArticle.astro';
 import { seriesOutlines } from '../lib/seriesOutlines';
 import {
   localizedPages,
   localizedPosts,
   pageLink,
   primaryCategory,
+  revisionArchiveRoute,
+  revisionSnapshots,
   terms,
   type LocalizedEntry,
+  type RevisionEntry,
 } from '../lib/blog';
 import { categoryLabel, LANGS, ui, withLang, type Lang } from '../lib/i18n';
 
 export async function getStaticPaths() {
   const paths: any[] = [];
+
+  const revisions = await revisionSnapshots();
 
   for (const lang of LANGS) {
     const prefix = (rel?: string) => {
@@ -72,6 +78,22 @@ export async function getStaticPaths() {
       });
     }
 
+    for (const rev of revisions) {
+      const archivePath = revisionArchiveRoute(rev.data.parentRoute, rev.data.version);
+      const latestItem = all.find((item) => item.baseRoute === rev.data.parentRoute);
+      paths.push({
+        params: { path: prefix(archivePath.slice(1, -1)) },
+        props: {
+          lang,
+          mode: 'revision',
+          title: `${rev.data.title} (${rev.data.version})`,
+          revision: rev,
+          latestItem,
+          noindex: true,
+        },
+      });
+    }
+
     for (const [kind, items] of Object.entries(terms)) {
       for (const term of items) {
         const displayName =
@@ -110,7 +132,7 @@ export async function getStaticPaths() {
 
 const props = Astro.props as {
   lang: Lang;
-  mode: 'home' | 'article' | 'archive';
+  mode: 'home' | 'article' | 'archive' | 'revision';
   title?: string;
   categoryId?: number;
   entries?: LocalizedEntry[];
@@ -118,6 +140,9 @@ const props = Astro.props as {
   page?: number;
   last?: number;
   item?: LocalizedEntry;
+  revision?: RevisionEntry;
+  latestItem?: LocalizedEntry;
+  noindex?: boolean;
   all?: LocalizedEntry[];
   older?: LocalizedEntry;
   newer?: LocalizedEntry;
@@ -128,7 +153,11 @@ const outlineSections = props.categoryId ? seriesOutlines[props.categoryId] : un
 <Site
   lang={lang}
   title={props.title ?? ((props.page ?? 1) > 1 ? 'Recent Posts · ' + props.page : undefined)}
+  noindex={props.noindex}
 >
+  {props.mode === 'revision' && props.revision && (
+    <RevisionArchiveArticle revision={props.revision} latestItem={props.latestItem} lang={lang} />
+  )}
   {props.mode === 'article' && props.item && (props.item.isPost && props.all ? (
     <div class="post-layout">
       <Article item={props.item} older={props.older} newer={props.newer} all={props.all} lang={lang} />

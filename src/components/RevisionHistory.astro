@@ -1,0 +1,86 @@
+---
+import { formatShortDate, revisionArchiveRoute } from '../lib/blog';
+import { ui, withLang, type Lang } from '../lib/i18n';
+
+export interface RevisionLogItem {
+  version: string;
+  date: Date;
+  changed: string | string[];
+  reason: string;
+  previousArchive?: string;
+  previousVersion?: string;
+}
+
+const { revisions, currentVersion = 'v1', baseRoute, lang = 'ko' } = Astro.props as {
+  revisions: RevisionLogItem[];
+  currentVersion?: string;
+  baseRoute: string;
+  lang?: Lang;
+};
+
+const sorted = [...revisions].sort((a, b) => b.date.getTime() - a.date.getTime());
+const latest = sorted[0];
+
+function archiveHref(item: RevisionLogItem): string | undefined {
+  if (item.previousArchive) {
+    return withLang(item.previousArchive, lang);
+  }
+  if (item.previousVersion) {
+    return withLang(revisionArchiveRoute(baseRoute, item.previousVersion), lang);
+  }
+  return undefined;
+}
+---
+{sorted.length > 0 && latest && (
+  <section class="revision-section" aria-labelledby="revision-history-heading">
+    <details id="revision-history" class="revision-box">
+      <summary class="revision-summary">
+        <span id="revision-history-heading" class="revision-summary-title">
+          {ui.revision.historyTitle[lang]}
+        </span>
+        <span class="revision-summary-meta">
+          <span class="version-pill">{currentVersion}</span>
+          <time datetime={latest.date.toISOString()}>{formatShortDate(latest.date)}</time>
+        </span>
+      </summary>
+      <ol class="revision-list">
+        {sorted.map((item) => {
+          const href = archiveHref(item);
+          const changes = Array.isArray(item.changed) ? item.changed : [item.changed];
+          return (
+            <li class="revision-item">
+              <div class="revision-item-head">
+                <span class="version-pill">{item.version}</span>
+                <time class="revision-item-date" datetime={item.date.toISOString()}>
+                  {formatShortDate(item.date)}
+                </time>
+              </div>
+              <dl class="revision-dl">
+                <dt>{ui.revision.changedLabel[lang]}</dt>
+                <dd>
+                  {changes.length === 1 ? (
+                    <p>{changes[0]}</p>
+                  ) : (
+                    <ul>
+                      {changes.map((line) => <li>{line}</li>)}
+                    </ul>
+                  )}
+                </dd>
+                <dt>{ui.revision.reasonLabel[lang]}</dt>
+                <dd><p>{item.reason}</p></dd>
+              </dl>
+              {href && (
+                <p class="revision-archive-link">
+                  <a href={href}>
+                    {item.previousVersion ? `${item.previousVersion} · ` : ''}
+                    {ui.revision.viewPrevious[lang]} →
+                  </a>
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </details>
+  </section>
+)}

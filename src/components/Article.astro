@@ -2,7 +2,8 @@
 import { render } from 'astro:content';
 import RelatedPosts from './RelatedPosts.astro';
 import ArticleToc from './ArticleToc.astro';
-import { primaryCategory, terms, type LocalizedEntry } from '../lib/blog';
+import RevisionHistory from './RevisionHistory.astro';
+import { formatShortDate, primaryCategory, terms, type LocalizedEntry } from '../lib/blog';
 import { categoryLabel, localeTag, ui, withLang, type Lang } from '../lib/i18n';
 
 const {
@@ -35,6 +36,15 @@ const showBanner = lang !== 'ko' && (isFallback || isAutoTranslated);
         <time datetime={data.date.toISOString()}>
           {new Intl.DateTimeFormat(localeTag(lang), { dateStyle: 'long', timeZone: 'UTC' }).format(data.date)}
         </time>
+        {data.updated && (
+          <span class="post-meta-updated">
+            {ui.revision.updatedLabel[lang]} {formatShortDate(data.updated)}
+          </span>
+        )}
+        <span class="version-pill">{data.version ?? 'v1'}</span>
+        {data.revisions && data.revisions.length > 0 && (
+          <a class="post-meta-history" href="#revision-history">{ui.revision.jumpToHistory[lang]}</a>
+        )}
         {category && <a href={withLang(category.route, lang)}>{categoryName}</a>}
       </div>
     )}
@@ -51,6 +61,14 @@ const showBanner = lang !== 'ko' && (isFallback || isAutoTranslated);
 
   {isPost && <ArticleToc headings={headings} lang={lang} />}
   <div class="prose" data-prose><Content /></div>
+  {isPost && data.revisions && data.revisions.length > 0 && (
+    <RevisionHistory
+      revisions={data.revisions}
+      currentVersion={data.version ?? 'v1'}
+      baseRoute={baseRoute}
+      lang={lang}
+    />
+  )}
   {category && categoryName && related.length > 0 && (
     <RelatedPosts entries={related} category={categoryName} currentRoute={baseRoute} lang={lang} />
   )}

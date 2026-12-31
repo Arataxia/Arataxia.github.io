@@ -1,0 +1,103 @@
+---
+import { formatShortDate, revisionArchiveRoute, type LocalizedEntry } from '../lib/blog';
+import type { RevisionLogItem } from './RevisionHistory.astro';
+import { ui, withLang, type Lang } from '../lib/i18n';
+
+const RECENT_DAYS = 30;
+
+const { item, lang = 'ko', isSub = false } = Astro.props as {
+  item: LocalizedEntry;
+  lang?: Lang;
+  isSub?: boolean;
+};
+
+const { data } = item.entry;
+const version = data.version ?? 'v1';
+const isUpdated = Boolean(data.updated);
+const displayDate = data.updated ?? data.date;
+const ageMs = Date.now() - displayDate.getTime();
+const isInitiallyRecent = ageMs >= -86400_000 && ageMs <= RECENT_DAYS * 86400_000;
+
+const revisions = ((data.revisions ?? []) as RevisionLogItem[]).slice().sort(
+  (a, b) => b.date.getTime() - a.date.getTime(),
+);
+
+function archiveHref(rev: RevisionLogItem): string | undefined {
+  if (rev.previousArchive) return withLang(rev.previousArchive, lang);
+  if (rev.previousVersion) return withLang(revisionArchiveRoute(item.baseRoute, rev.previousVersion), lang);
+  return undefined;
+}
+---
+<li class="outline-leaf" data-outline-leaf>
+  <div class="outline-row">
+    <a class="outline-post-link" href={withLang(item.baseRoute, lang)}>
+      <span class:list={['outline-dot', { 'is-sub': isSub }]} aria-hidden="true"></span>
+      <span class="outline-post-title">{data.title}</span>
+    </a>
+    <span class="outline-leader" aria-hidden="true"></span>
+
+    <div class="outline-meta">
+      <span
+        class:list={['status-badge', isUpdated ? 'is-updated' : 'is-new']}
+        data-status-badge
+        data-status-date={displayDate.toISOString()}
+        hidden={!isInitiallyRecent}
+      >
+        {isUpdated ? ui.archive.badgeUpdated[lang] : ui.archive.badgeNew[lang]}
+      </span>
+      <span class="outline-version-date">
+        <span class="outline-version">{version}</span>
+        <span class="outline-sep" aria-hidden="true">·</span>
+        <time class="outline-date" datetime={displayDate.toISOString()}>
+          {formatShortDate(displayDate)}
+        </time>
+      </span>
+      {revisions.length > 0 && (
+        <button
+          type="button"
+          class="outline-changelog-btn"
+          data-changelog-toggle
+          aria-expanded="false"
+        >
+          <span>{ui.archive.changelogToggle[lang]}</span>
+          <span class="outline-caret" aria-hidden="true">▾</span>
+        </button>
+      )}
+    </div>
+  </div>
+
+  {revisions.length > 0 && (
+    <div class="outline-changelog-panel" data-changelog-panel hidden>
+      <ol class="outline-changelog-list">
+        {revisions.map((rev) => {
+          const href = archiveHref(rev);
+          const changes = Array.isArray(rev.changed) ? rev.changed : [rev.changed];
+          return (
+            <li class="outline-changelog-entry">
+              <div class="outline-changelog-head">
+                <span class="version-pill">{rev.version}</span>
+                <time datetime={rev.date.toISOString()}>{formatShortDate(rev.date)}</time>
+              </div>
+              <p class="outline-changelog-line">
+                <strong>{ui.revision.changedLabel[lang]}:</strong>{' '}
+                {changes.join(' / ')}
+              </p>
+              <p class="outline-changelog-line">
+                <strong>{ui.revision.reasonLabel[lang]}:</strong>{' '}
+                {rev.reason}
+              </p>
+              {href && (
+                <p class="outline-changelog-archive">
+                  <a href={href}>
+                    {rev.previousVersion ? `${rev.previousVersion} · ` : ''}
+                    {ui.revision.viewPrevious[lang]} →
+                  </a>
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  )}
+</li>

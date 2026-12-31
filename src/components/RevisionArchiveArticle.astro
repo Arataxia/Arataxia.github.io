@@ -1,0 +1,43 @@
+---
+import { render } from 'astro:content';
+import ArticleToc from './ArticleToc.astro';
+import { formatShortDate, type LocalizedEntry, type RevisionEntry } from '../lib/blog';
+import { ui, withLang, type Lang } from '../lib/i18n';
+
+const { revision, latestItem, lang = 'ko' } = Astro.props as {
+  revision: RevisionEntry;
+  latestItem?: LocalizedEntry;
+  lang?: Lang;
+};
+
+const { data } = revision;
+const { Content, headings } = await render(revision);
+const latestHref = withLang(data.parentRoute, lang);
+const latestVersion = latestItem?.entry.data.version;
+---
+<article class="article revision-archive-article">
+  <aside class="revision-archive-banner" role="note">
+    <div class="revision-archive-banner-text">
+      <strong>{ui.revision.archiveBannerPrefix[lang]}</strong>
+      <span>
+        <span class="version-pill">{data.version}</span>
+        <time datetime={data.date.toISOString()}>{formatShortDate(data.date)}</time>
+        {data.note && <> · {data.note}</>}
+      </span>
+    </div>
+    <a href={latestHref}>
+      {ui.revision.backToLatest[lang]}{latestVersion ? ` (${latestVersion})` : ''} →
+    </a>
+  </aside>
+
+  <header class="article-header">
+    <h1>{data.title}</h1>
+    <div class="post-meta">
+      <span class="version-pill">{data.version}</span>
+      <time datetime={data.date.toISOString()}>{formatShortDate(data.date)}</time>
+    </div>
+  </header>
+
+  <ArticleToc headings={headings} lang={lang} />
+  <div class="prose" data-prose><Content /></div>
+</article>

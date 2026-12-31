@@ -1,8 +1,9 @@
 ---
 import PostGrid from './PostGrid.astro';
+import SeriesOutlineItem from './SeriesOutlineItem.astro';
 import type { LocalizedEntry } from '../lib/blog';
 import type { SeriesOutlineSection } from '../lib/seriesOutlines';
-import { ui, withLang, type Lang } from '../lib/i18n';
+import { ui, type Lang } from '../lib/i18n';
 
 const { sections, entries, lang = 'ko' } = Astro.props as {
   sections: SeriesOutlineSection[];
@@ -36,13 +37,6 @@ const resolved = sections.map((section) => {
 });
 
 const ungrouped = entries.filter((item) => !assigned.has(item.baseRoute));
-
-function formatDate(date: Date): string {
-  const y = date.getUTCFullYear();
-  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
-  const d = String(date.getUTCDate()).padStart(2, '0');
-  return `${y}.${m}.${d}`;
-}
 ---
 <div class="series-archive" data-series-archive>
   <div class="series-view-bar" role="group" aria-label={ui.archive.viewAria[lang]}>
@@ -77,15 +71,7 @@ function formatDate(date: Date): string {
           {section.posts.length > 0 && (
             <ul class="outline-branch">
               {section.posts.map((item) => (
-                <li class="outline-leaf">
-                  <a class="outline-post-link" href={withLang(item.baseRoute, lang)}>
-                    <span class="outline-dot" aria-hidden="true"></span>
-                    <span class="outline-post-title">{item.entry.data.title}</span>
-                    <time class="outline-date" datetime={item.entry.data.date.toISOString()}>
-                      {formatDate(item.entry.data.date)}
-                    </time>
-                  </a>
-                </li>
+                <SeriesOutlineItem item={item} lang={lang} />
               ))}
             </ul>
           )}
@@ -102,15 +88,7 @@ function formatDate(date: Date): string {
                   {child.posts.length > 0 && (
                     <ul class="outline-branch">
                       {child.posts.map((item) => (
-                        <li class="outline-leaf">
-                          <a class="outline-post-link" href={withLang(item.baseRoute, lang)}>
-                            <span class="outline-dot is-sub" aria-hidden="true"></span>
-                            <span class="outline-post-title">{item.entry.data.title}</span>
-                            <time class="outline-date" datetime={item.entry.data.date.toISOString()}>
-                              {formatDate(item.entry.data.date)}
-                            </time>
-                          </a>
-                        </li>
+                        <SeriesOutlineItem item={item} lang={lang} isSub />
                       ))}
                     </ul>
                   )}
@@ -129,15 +107,7 @@ function formatDate(date: Date): string {
           </h2>
           <ul class="outline-branch">
             {ungrouped.map((item) => (
-              <li class="outline-leaf">
-                <a class="outline-post-link" href={withLang(item.baseRoute, lang)}>
-                  <span class="outline-dot" aria-hidden="true"></span>
-                  <span class="outline-post-title">{item.entry.data.title}</span>
-                  <time class="outline-date" datetime={item.entry.data.date.toISOString()}>
-                    {formatDate(item.entry.data.date)}
-                  </time>
-                </a>
-              </li>
+              <SeriesOutlineItem item={item} lang={lang} />
             ))}
           </ul>
         </li>
@@ -154,6 +124,7 @@ function formatDate(date: Date): string {
   (() => {
     const root = document.querySelector('[data-series-archive]');
     if (!root) return;
+
     const buttons = root.querySelectorAll('[data-view-btn]');
     const panels = root.querySelectorAll('[data-series-view]');
     const setView = (target) => {
@@ -170,6 +141,29 @@ function formatDate(date: Date): string {
       btn.addEventListener('click', () => {
         const target = btn.getAttribute('data-view-btn');
         if (target) setView(target);
+      });
+    }
+
+    // Expire NEW / UPDATED badges cleanly after 30 days based on visitor clock.
+    const RECENT_MS = 30 * 86400 * 1000;
+    const now = Date.now();
+    for (const badge of root.querySelectorAll('[data-status-badge]')) {
+      const raw = badge.getAttribute('data-status-date');
+      if (!raw) continue;
+      const ts = Date.parse(raw);
+      if (Number.isNaN(ts)) continue;
+      const age = now - ts;
+      badge.hidden = !(age >= -86400_000 && age <= RECENT_MS);
+    }
+
+    for (const toggle of root.querySelectorAll('[data-changelog-toggle]')) {
+      toggle.addEventListener('click', () => {
+        const leaf = toggle.closest('[data-outline-leaf]');
+        const panel = leaf?.querySelector('[data-changelog-panel]');
+        if (!panel) return;
+        const expanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!expanded));
+        panel.hidden = expanded;
       });
     }
   })();

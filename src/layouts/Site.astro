@@ -5,7 +5,11 @@ import { site } from '../site';
 import SocialIcons from '../components/SocialIcons.astro';
 import { LANGS, stripLangPrefix, ui, withLang, type Lang } from '../lib/i18n';
 
-const { title, lang = 'ko' } = Astro.props as { title?: string; lang?: Lang };
+const { title, lang = 'ko', noindex = false } = Astro.props as {
+  title?: string;
+  lang?: Lang;
+  noindex?: boolean;
+};
 const { name, tagline } = site;
 const author = ui.author[lang];
 const basePath = stripLangPrefix(Astro.url.pathname);
@@ -19,6 +23,7 @@ const canonicalUrl = origin + withLang(basePath, lang);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? title + ' · ' + name : name + ' · ' + tagline}</title>
     <meta name="author" content={author} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonicalUrl} />
     <link rel="alternate" hreflang="ko" href={origin + withLang(basePath, 'ko')} />
     <link rel="alternate" hreflang="en" href={origin + withLang(basePath, 'en')} />
