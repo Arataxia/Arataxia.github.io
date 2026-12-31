@@ -523,8 +523,8 @@ main:has(.post-layout) { width: min(1320px, 100% - 2 * min(4rem, 5vw)); padding-
 .prose .wp-block-columns { display: flex; flex-wrap: wrap; gap: 2rem; }
 .prose .wp-block-column { flex: 1; min-width: min(17rem, 100%); }
 .toc {
-  max-width: 44rem;
-  margin: 1.8rem 0 2.25rem;
+  max-width: 100%;
+  margin: 1.9rem 0 2.25rem;
   padding: .95rem 1.25rem 1.1rem;
   border-block: 1px solid #a7a6a2;
   background: rgb(249 249 249 / 58%);
@@ -532,7 +532,8 @@ main:has(.post-layout) { width: min(1320px, 100% - 2 * min(4rem, 5vw)); padding-
   overflow-wrap: anywhere;
   font: .98rem/1.6 Cardo, "SF_HambakSnow", serif;
 }
-.toc h2 { margin: 0 0 .55rem; font: 800 1rem/1.35 var(--display-font); color: #222120; }
+.toc h2,
+.prose .toc h2 { margin: 0 0 .55rem; font: 800 1rem/1.35 var(--display-font); color: #222120; }
 .toc ul { margin: 0; padding: 0; list-style: none; }
 .toc-tree { display: grid; gap: .22rem; }
 .toc-branch {
