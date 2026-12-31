@@ -69,7 +69,7 @@ function formatDate(date: Date): string {
       {resolved.map((section) => (
         <li class="outline-section">
           <h2 class="outline-heading">
-            <span class="outline-code">{section.code}.</span>
+            {section.code && <span class="outline-code">{section.code}.</span>}
             <span class="outline-title">{section.title[lang]}</span>
             <span class="outline-count">({section.count})</span>
           </h2>
@@ -95,7 +95,7 @@ function formatDate(date: Date): string {
               {section.children.map((child) => (
                 <li class="outline-subgroup">
                   <h3 class="outline-subheading">
-                    <span class="outline-code">{child.code}.</span>
+                    {child.code && <span class="outline-code">{child.code}.</span>}
                     <span class="outline-title">{child.title[lang]}</span>
                     <span class="outline-count">({child.posts.length})</span>
                   </h3>
@@ -124,7 +124,6 @@ function formatDate(date: Date): string {
       {ungrouped.length > 0 && (
         <li class="outline-section">
           <h2 class="outline-heading">
-            <span class="outline-code">·</span>
             <span class="outline-title">{ui.archive.ungrouped[lang]}</span>
             <span class="outline-count">({ungrouped.length})</span>
           </h2>

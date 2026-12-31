@@ -1,17 +1,16 @@
 import type { Lang } from './i18n';
 
 export interface SeriesOutlineSection {
-  code: string;
+  code?: string;
   title: Record<Lang, string>;
   routes?: string[];
   children?: SeriesOutlineSection[];
 }
 
-// Declarative reading-order outline for series archive pages, keyed by category ID.
+// Declarative outline for series archive pages, keyed by category ID.
 export const seriesOutlines: Record<number, SeriesOutlineSection[]> = {
   334: [
     {
-      code: '0',
       title: {
         ko: 'MBTI의 인지역학',
         en: 'Cognitive Mechanics of MBTI',
@@ -20,7 +19,6 @@ export const seriesOutlines: Record<number, SeriesOutlineSection[]> = {
       routes: ['/ataraxia/28/'],
     },
     {
-      code: '1',
       title: {
         ko: 'MBTI의 4가지 기본 척도',
         en: 'The Four Basic Dichotomies',
@@ -29,7 +27,6 @@ export const seriesOutlines: Record<number, SeriesOutlineSection[]> = {
       routes: ['/ataraxia/618/', '/ataraxia/882/', '/ataraxia/888/', '/ataraxia/913/'],
     },
     {
-      code: '2',
       title: {
         ko: '유형역동',
         en: 'Type Dynamics',
@@ -45,7 +42,6 @@ export const seriesOutlines: Record<number, SeriesOutlineSection[]> = {
       ],
     },
     {
-      code: '3',
       title: {
         ko: '8기능 기본',
         en: 'Fundamentals of the 8 Functions',
@@ -53,7 +49,6 @@ export const seriesOutlines: Record<number, SeriesOutlineSection[]> = {
       },
       children: [
         {
-          code: '3-1',
           title: {
             ko: '주체감각(Si)과 객체감각(Se)',
             en: 'Subjective Sensing (Si) vs Objective Sensing (Se)',
@@ -62,7 +57,6 @@ export const seriesOutlines: Record<number, SeriesOutlineSection[]> = {
           routes: ['/ataraxia/1019/', '/ataraxia/1027/', '/ataraxia/1035/', '/ataraxia/1069/'],
         },
         {
-          code: '3-2',
           title: {
             ko: '주체직관(Ni)과 객체직관(Ne)',
             en: 'Subjective Intuition (Ni) vs Objective Intuition (Ne)',
